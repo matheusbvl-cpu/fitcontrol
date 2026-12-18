@@ -87,6 +87,60 @@ function extractWeeks(txt, fallback = 8) {
   return clamp(Number(m[1]), 1, 24);
 }
 
+function extractSessionMinutes(txt) {
+  const m = txt.match(/(\d{2,3})\s*(?:min|minutos?)(?!\s*\/\s*km)/i);
+  if (!m) return null;
+  const val = Number(m[1]);
+  return val >= 20 && val <= 180 ? val : null;
+}
+
+function extractRepsTarget(txt) {
+  const rangeMatch = txt.match(/(\d{1,2})\s*[-–a]\s*(\d{1,2})\s*(?:reps?|repeti[cç][oõ]es?)/i);
+  if (rangeMatch) return `${rangeMatch[1]}-${rangeMatch[2]}`;
+  const singleMatch = txt.match(/(\d{1,2})\s*(?:reps?|repeti[cç][oõ]es?)/i);
+  if (singleMatch) return String(clamp(Number(singleMatch[1]), 3, 30));
+  return null;
+}
+
+function extractEffortProfile(txt) {
+  const rpeMatch = txt.match(/rpe\s*(\d(?:[.,]\d)?)/i);
+  const rpe = rpeMatch ? clamp(Number(rpeMatch[1].replace(',', '.')), 5, 10) : null;
+  const ateFalha = /falha|até a falha|ate a falha|rir\s*0|exaust[aã]o/i.test(txt);
+  const intenso = ateFalha || (rpe !== null && rpe >= 9) || /intenso|pesado|hardcore|máximo|maximo/i.test(txt);
+  const leve = (!intenso && ((rpe !== null && rpe <= 6.5) || /leve|suave|recupera[cç][aã]o|iniciante/i.test(txt)));
+
+  let label = null;
+  if (ateFalha) label = 'até a falha';
+  else if (rpe !== null) label = `RPE ${rpe}`;
+  else if (intenso) label = 'esforço alto';
+  else if (leve) label = 'esforço leve';
+
+  return { rpe, ateFalha, intenso, leve, label };
+}
+
+function extractExercisesPerDay(txt, sessionMinutes, effort) {
+  const explicitMatch = txt.match(
+    /(\d{1,2})\s*(?:exerc[íi]cios?|movimentos?|itens?)(?:\s*(?:por|ao|no)\s*(?:dia|ficha|treino))?/i
+  );
+  if (explicitMatch) {
+    return clamp(Number(explicitMatch[1]), 3, 12);
+  }
+  if (sessionMinutes) {
+    if (sessionMinutes <= 35) return 4;
+    if (sessionMinutes <= 50) return 5;
+    if (sessionMinutes <= 70) return 6;
+    if (sessionMinutes <= 90) return 7;
+    return 8;
+  }
+  if (effort.intenso) return 6;
+  return null;
+}
+
+function parseSetsFromSeries(seriesStr, fallbackSets = 3) {
+  const m = String(seriesStr || '').match(/^(\d+(?:-\d+)?)\s*x/i);
+  return m ? m[1] : String(fallbackSets);
+}
+
 function formatPace(secPerKm) {
   const totalSec = Math.max(180, Math.min(720, Math.round(secPerKm)));
   const min = Math.floor(totalSec / 60);
@@ -95,7 +149,6 @@ function formatPace(secPerKm) {
 }
 
 function parseRunningTargetPaceSec(txt, alvoKm) {
-  // 1) Pace explícito (ex.: "pace 5:30", "6:00/km", "5 min/km")
   const paceMatch = txt.match(/(?:pace|ritmo)?\s*(\d{1,2})[:.](\d{2})\s*(?:\/?\s*km|min)?/i);
   if (paceMatch) {
     const mins = Number(paceMatch[1]);
@@ -105,16 +158,14 @@ function parseRunningTargetPaceSec(txt, alvoKm) {
     }
   }
 
-  // 2) Velocidade explícita (ex.: "10 km/h", "12kmh")
   const speedMatch = txt.match(/(\d{1,2}(?:[.,]\d)?)\s*km\s*\/?\s*h/i);
   if (speedMatch) {
     const speed = Number(speedMatch[1].replace(',', '.'));
     if (speed > 3 && speed < 26) {
-      return (3600 / speed);
+      return 3600 / speed;
     }
   }
 
-  // 3) Tempo total para distância (ex.: "5k em 28 min", "1h05", "30 minutos")
   const hMinMatch = txt.match(/(\d{1,2})\s*h(?:oras?)?\s*(?:e\s*)?(\d{1,2})?\s*m?/i);
   if (hMinMatch && /h|hora/.test(txt)) {
     const totalMin = Number(hMinMatch[1]) * 60 + Number(hMinMatch[2] || 0);
@@ -131,17 +182,33 @@ function parseRunningTargetPaceSec(txt, alvoKm) {
   return null;
 }
 
-function applyWorkoutStyle(ex, { forca, resistencia, evitaOmbro, evitaJoelho, evitaLombar }) {
+function applyWorkoutStyle(ex, opts) {
+  const { forca, resistencia, evitaOmbro, evitaJoelho, evitaLombar, repsTarget, effort, sessionMinutes } = opts;
   let nome = ex.nome;
-  let series = ex.series;
-  let descanso = ex.descanso;
+  let setsPart = parseSetsFromSeries(ex.series, 3);
+  let repsPart = repsTarget || String(ex.series || '3x10-12').split('x')[1] || '10-12';
+  let descanso = ex.descanso || '60s';
 
   if (forca) {
-    series = '4-5x5-6';
+    setsPart = '4-5';
+    if (!repsTarget) repsPart = '5-6';
     descanso = '120s';
   } else if (resistencia) {
-    series = '3x15-20';
+    setsPart = '3';
+    if (!repsTarget) repsPart = '15-20';
     descanso = '40s';
+  }
+
+  if (effort?.ateFalha) {
+    descanso = '90s';
+  } else if (effort?.intenso && descanso === '45s') {
+    descanso = '60s';
+  } else if (effort?.leve) {
+    descanso = '45s';
+  }
+
+  if (sessionMinutes && sessionMinutes <= 40) {
+    descanso = '45s';
   }
 
   if (evitaOmbro && /desenvolvimento|elevação lateral|remada alta|supino/i.test(nome)) {
@@ -158,7 +225,90 @@ function applyWorkoutStyle(ex, { forca, resistencia, evitaOmbro, evitaJoelho, ev
     nome = /remada/i.test(nome) ? 'Remada apoiada no peito (máquina)' : 'Cadeira flexora';
   }
 
-  return { ...ex, nome, series, descanso };
+  return { ...ex, nome, series: `${setsPart}x${repsPart}`, descanso };
+}
+
+function expandWorkoutExercises(workout, targetCount, opts) {
+  if (!targetCount) return workout;
+  const list = [...(workout.exercicios || [])];
+  const seen = new Set(list.map((e) => (e.nome || '').trim().toLowerCase()));
+  const titleLower = (workout.titulo || '').toLowerCase();
+
+  const muscles = Array.from(new Set(list.map((e) => e.musculo).filter(Boolean)));
+  if (muscles.length === 0) {
+    if (titleLower.includes('costa') || titleLower.includes('pull')) {
+      muscles.push('Dorsais', 'Costas médias', 'Bíceps', 'Posterior de ombro');
+    } else if (titleLower.includes('perna') || titleLower.includes('leg')) {
+      muscles.push('Quadríceps / Glúteos', 'Posterior de coxa', 'Quadríceps', 'Panturrilha');
+    } else if (titleLower.includes('ombro')) {
+      muscles.push('Ombros', 'Deltoide lateral', 'Posterior de ombro');
+    } else {
+      muscles.push('Peitoral', 'Peitoral superior', 'Ombros', 'Tríceps');
+    }
+  }
+
+  const allBankMuscles = Object.keys(EXERCISE_BANK);
+  const pool = [...muscles, ...allBankMuscles.filter((m) => !muscles.includes(m))];
+
+  let cursor = 0;
+  let guard = 0;
+  while (list.length < targetCount && guard < 80) {
+    guard += 1;
+    const m = pool[cursor % pool.length];
+    cursor += 1;
+    const candidates = EXERCISE_BANK[m] || [];
+    const pick =
+      candidates.find((c) => {
+        if (seen.has(c.nome.toLowerCase())) return false;
+        if (opts.emCasa && /máquina|polia|crossover|leg press|hack|scott|graviton/i.test(c.nome)) {
+          return false;
+        }
+        return true;
+      }) || candidates.find((c) => !seen.has(c.nome.toLowerCase()));
+
+    if (pick) {
+      const styled = applyWorkoutStyle(
+        {
+          id: uid('extra'),
+          nome: pick.nome,
+          series: pick.series,
+          descanso: pick.descanso,
+          musculo: pick.musculo || m,
+          carga: '',
+          feito: false,
+          url: `https://www.hipertrofia.org/blog/?s=${encodeURIComponent(pick.nome)}`
+        },
+        opts
+      );
+      seen.add(styled.nome.toLowerCase());
+      list.push(styled);
+    } else {
+      const fallbackName = `Variação ${list.length + 1} (${m})`;
+      if (!seen.has(fallbackName.toLowerCase())) {
+        seen.add(fallbackName.toLowerCase());
+        list.push(
+          applyWorkoutStyle(
+            {
+              id: uid('extra'),
+              nome: fallbackName,
+              series: '3x10-12',
+              descanso: '60s',
+              musculo: m,
+              carga: '',
+              feito: false,
+              url: `https://www.hipertrofia.org/blog/?s=${encodeURIComponent(m)}`
+            },
+            opts
+          )
+        );
+      }
+    }
+  }
+
+  return {
+    ...workout,
+    exercicios: list.slice(0, targetCount)
+  };
 }
 
 export function generateContextualExercise(currentWorkout, aiHistory = []) {
@@ -244,8 +394,22 @@ export function applySmartAiRequest(prev, tipo, rawText) {
     const evitaJoelho = /dor.*joelho|lesão.*joelho|lesao.*joelho|sem joelho/.test(txt);
     const evitaLombar = /dor.*lombar|lesão.*lombar|lesao.*lombar|sem lombar/.test(txt);
     const semanas = extractWeeks(txt, 0);
+    const sessionMinutes = extractSessionMinutes(txt);
+    const repsTarget = extractRepsTarget(txt);
+    const effort = extractEffortProfile(txt);
+    const exercisesPerDay = extractExercisesPerDay(txt, sessionMinutes, effort);
 
-    const styleOpts = { forca, resistencia, evitaOmbro, evitaJoelho, evitaLombar };
+    const styleOpts = {
+      forca,
+      resistencia,
+      evitaOmbro,
+      evitaJoelho,
+      evitaLombar,
+      repsTarget,
+      effort,
+      sessionMinutes,
+      emCasa
+    };
 
     const baseWorkouts = {
       A: {
@@ -334,6 +498,15 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       };
     }
 
+    if (exercisesPerDay) {
+      finalWorkouts = Object.fromEntries(
+        Object.entries(finalWorkouts).map(([key, workout]) => [
+          key,
+          expandWorkoutExercises(workout, exercisesPerDay, styleOpts)
+        ])
+      );
+    }
+
     const fichaKeys = Object.keys(finalWorkouts);
     const updatedSchedule = (prev.weekSchedule || INITIAL_WEEK_SCHEDULE).map((d, idx) => {
       if (freq === 6) {
@@ -381,6 +554,10 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       focaPernas && 'ênfase em pernas',
       forca && 'foco em força',
       resistencia && 'foco em resistência',
+      repsTarget && `${repsTarget} reps`,
+      effort.label,
+      sessionMinutes && `~${sessionMinutes} min/sessão`,
+      exercisesPerDay && `${exercisesPerDay} exercícios/dia`,
       evitaOmbro && 'proteção de ombro',
       evitaJoelho && 'proteção de joelho',
       evitaLombar && 'proteção de lombar',
