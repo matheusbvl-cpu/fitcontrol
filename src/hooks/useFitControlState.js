@@ -32,7 +32,13 @@ export function useFitControlState() {
   const [state, setState] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return {
+          ...parsed,
+          bodyProfile: { ...INITIAL_BODY_PROFILE, ...(parsed.bodyProfile || {}) }
+        };
+      }
     } catch {}
     return {
       waterMl: 0,
@@ -42,7 +48,7 @@ export function useFitControlState() {
       shoppingList: INITIAL_SHOPPING_LIST,
       weekSchedule: INITIAL_WEEK_SCHEDULE,
       absMobility: INITIAL_ABS_MOBILITY,
-      dietTargets: { kcal: 0, proteina: 0 },
+      dietTargets: { kcal: 0, proteina: 0, carbo: 0, gordura: 0 },
       bodyProfile: INITIAL_BODY_PROFILE,
       bodyLogs: INITIAL_BODY_LOGS,
       bodyPhotos: [],
@@ -64,6 +70,42 @@ export function useFitControlState() {
     }
   }, [state.lastResetDate]);
 
+  const completeBodyOnboarding = (profileData) => {
+    const pesoNum = Number(profileData.pesoKg || 0);
+    const alturaNum = Number(profileData.alturaCm || 0);
+    const idadeNum = Number(profileData.idade || 0);
+    const today = new Date().toISOString().split('T')[0];
+
+    setState((p) => {
+      const nextProfile = {
+        ...p.bodyProfile,
+        ...profileData,
+        pesoKg: pesoNum,
+        alturaCm: alturaNum,
+        idade: idadeNum,
+        onboardingCompleted: true
+      };
+
+      const hasLogToday = (p.bodyLogs || []).some((b) => b.data === today);
+      const nextLogs =
+        pesoNum > 0 && !hasLogToday
+          ? [{ id: `log-${Date.now()}`, data: today, peso: pesoNum, bf: Number(profileData.metaBf || 0) || '', cintura: '', quadril: '' }, ...(p.bodyLogs || [])]
+          : p.bodyLogs || [];
+
+      const { updatedState } = applySmartAiRequest(
+        { ...p, bodyProfile: nextProfile, bodyLogs: nextLogs },
+        'dieta',
+        `objetivo ${profileData.objetivo || 'recomposicao'}`
+      );
+
+      return {
+        ...updatedState,
+        bodyProfile: nextProfile,
+        bodyLogs: nextLogs
+      };
+    });
+  };
+
   const addWater = (delta) => setState((p) => ({ ...p, waterMl: Math.max(0, p.waterMl + delta) }));
   const resetDay = () => setState(resetChecklist);
 
@@ -80,7 +122,12 @@ export function useFitControlState() {
   const importBackup = (jsonText) => {
     try {
       const parsed = JSON.parse(jsonText);
-      if (parsed && parsed.workouts && parsed.meals) setState(parsed);
+      if (parsed && parsed.workouts && parsed.meals) {
+        setState({
+          ...parsed,
+          bodyProfile: { ...INITIAL_BODY_PROFILE, ...(parsed.bodyProfile || {}) }
+        });
+      }
     } catch {}
   };
 
@@ -127,22 +174,14 @@ export function useFitControlState() {
         ...p,
         workouts: {
           ...p.workouts,
-          [ficha]: {
-            ...target,
-            exercicios: [...(target.exercicios || []), exercise]
-          }
+          [ficha]: { ...target, exercicios: [...(target.exercicios || []), exercise] }
         }
       };
     });
 
-  const toggleRun = (id) =>
-    setState((p) => ({ ...p, runningPlan: p.runningPlan.map((r) => (r.id === id ? { ...r, feito: !r.feito } : r)) }));
-
-  const updateRunField = (id, field, value) =>
-    setState((p) => ({ ...p, runningPlan: p.runningPlan.map((r) => (r.id === id ? { ...r, [field]: value } : r)) }));
-
-  const toggleMeal = (id) =>
-    setState((p) => ({ ...p, meals: p.meals.map((m) => (m.id === id ? { ...m, feita: !m.feita } : m)) }));
+  const toggleRun = (id) => setState((p) => ({ ...p, runningPlan: p.runningPlan.map((r) => (r.id === id ? { ...r, feito: !r.feito } : r)) }));
+  const updateRunField = (id, field, value) => setState((p) => ({ ...p, runningPlan: p.runningPlan.map((r) => (r.id === id ? { ...r, [field]: value } : r)) }));
+  const toggleMeal = (id) => setState((p) => ({ ...p, meals: p.meals.map((m) => (m.id === id ? { ...m, feita: !m.feita } : m)) }));
 
   const swapFood = (mealId, foodId, newFood) =>
     setState((p) => ({
@@ -174,9 +213,7 @@ export function useFitControlState() {
       })
     }));
 
-  const toggleShoppingItem = (id) =>
-    setState((p) => ({ ...p, shoppingList: p.shoppingList.map((it) => (it.id === id ? { ...it, comprado: !it.comprado } : it)) }));
-
+  const toggleShoppingItem = (id) => setState((p) => ({ ...p, shoppingList: p.shoppingList.map((it) => (it.id === id ? { ...it, comprado: !it.comprado } : it)) }));
   const addShoppingItem = (item) => setState((p) => ({ ...p, shoppingList: [item, ...p.shoppingList] }));
   const clearBoughtShopping = () => setState((p) => ({ ...p, shoppingList: p.shoppingList.filter((it) => !it.comprado) }));
 
@@ -204,7 +241,7 @@ export function useFitControlState() {
   };
 
   return {
-    state, addWater, resetDay, exportBackup, importBackup,
+    state, addWater, resetDay, exportBackup, importBackup, completeBodyOnboarding,
     toggleExercise, updateExerciseLoad, swapExercise, addExercise,
     toggleRun, updateRunField, toggleMeal, swapFood, addFoodToMeal,
     toggleShoppingItem, addShoppingItem, clearBoughtShopping,
