@@ -87,6 +87,50 @@ function extractWeeks(txt, fallback = 8) {
   return clamp(Number(m[1]), 1, 24);
 }
 
+function formatPace(secPerKm) {
+  const totalSec = Math.max(180, Math.min(720, Math.round(secPerKm)));
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return `${min}:${String(sec).padStart(2, '0')} /km`;
+}
+
+function parseRunningTargetPaceSec(txt, alvoKm) {
+  // 1) Pace explícito (ex.: "pace 5:30", "6:00/km", "5 min/km")
+  const paceMatch = txt.match(/(?:pace|ritmo)?\s*(\d{1,2})[:.](\d{2})\s*(?:\/?\s*km|min)?/i);
+  if (paceMatch) {
+    const mins = Number(paceMatch[1]);
+    const secs = Number(paceMatch[2]);
+    if (mins >= 3 && mins <= 12 && secs < 60) {
+      return mins * 60 + secs;
+    }
+  }
+
+  // 2) Velocidade explícita (ex.: "10 km/h", "12kmh")
+  const speedMatch = txt.match(/(\d{1,2}(?:[.,]\d)?)\s*km\s*\/?\s*h/i);
+  if (speedMatch) {
+    const speed = Number(speedMatch[1].replace(',', '.'));
+    if (speed > 3 && speed < 26) {
+      return (3600 / speed);
+    }
+  }
+
+  // 3) Tempo total para distância (ex.: "5k em 28 min", "1h05", "30 minutos")
+  const hMinMatch = txt.match(/(\d{1,2})\s*h(?:oras?)?\s*(?:e\s*)?(\d{1,2})?\s*m?/i);
+  if (hMinMatch && /h|hora/.test(txt)) {
+    const totalMin = Number(hMinMatch[1]) * 60 + Number(hMinMatch[2] || 0);
+    if (totalMin > 10 && alvoKm > 0) return (totalMin * 60) / alvoKm;
+  }
+
+  const timeMatch = txt.match(/(?:em|abaixo de|sub|para)?\s*(\d{2,3})\s*(?:min|minutos?)/i);
+  if (timeMatch) {
+    const mins = Number(timeMatch[1]);
+    const distRef = alvoKm || 5;
+    if (mins >= 12 && mins <= 360) return (mins * 60) / distRef;
+  }
+
+  return null;
+}
+
 function applyWorkoutStyle(ex, { forca, resistencia, evitaOmbro, evitaJoelho, evitaLombar }) {
   let nome = ex.nome;
   let series = ex.series;
@@ -377,18 +421,27 @@ export function applySmartAiRequest(prev, tipo, rawText) {
         : ['Terça', 'Quinta', 'Sexta'];
 
     const alvoKm = quer21k ? 21.1 : quer10k ? 10 : quer3k ? 3 : 5;
+    const parsedTargetPaceSec = parseRunningTargetPaceSec(txt, alvoKm);
+    const basePaceSec = parsedTargetPaceSec || (focaPace ? 395 : 430);
     const progressRatio = (s) => (semanas === 1 ? 1 : (s - 1) / (semanas - 1));
 
     const newPlan = Array.from({ length: semanas }, (_, idx) => {
       const s = idx + 1;
       const p = progressRatio(s);
+      const weekFactor = 1.08 - 0.08 * p;
       return diasEscolhidos.map((dia, di) => {
         const isLongo = di === diasEscolhidos.length - 1;
-        const isTiro = !isLongo && di === 1 && focaPace;
+        const isTiro = !isLongo && di === 1 && (focaPace || Boolean(parsedTargetPaceSec));
         const baseLongo = Math.max(2.5, alvoKm * (0.55 + 0.45 * p));
         const distancia = Number(
           Math.min(alvoKm, isLongo ? baseLongo : baseLongo * (isTiro ? 0.65 : 0.72)).toFixed(1)
         );
+        const paceSec = isTiro
+          ? basePaceSec * 0.9 * weekFactor
+          : isLongo
+          ? basePaceSec * weekFactor
+          : basePaceSec * 1.12 * weekFactor;
+
         return {
           id: uid(`r-${s}-${di}`),
           semana: s,
@@ -399,7 +452,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
             ? `Longo / Simulado ${alvoKm} km`
             : 'Leve / Conversado',
           distancia,
-          metaPace: isTiro ? '6:20 /km' : isLongo ? (focaPace ? '6:45 /km' : '7:00 /km') : '7:40 /km',
+          metaPace: formatPace(paceSec),
           feito: false,
           tempoReal: '',
           paceReal: ''
@@ -407,9 +460,13 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       });
     }).flat();
 
+    const ritmoInfo = parsedTargetPaceSec
+      ? ` • ritmo alvo ${formatPace(basePaceSec)} (${(3600 / basePaceSec).toFixed(1)} km/h)`
+      : '';
+
     return {
       updatedState: { ...prev, runningPlan: newPlan },
-      resumo: `Planilha de ${semanas} ${semanas === 1 ? 'semana' : 'semanas'} criada para ${diasEscolhidos.join(', ')}${focaPace ? ' com tiros de pace' : ''} (alvo ${alvoKm} km).`
+      resumo: `Planilha de ${semanas} ${semanas === 1 ? 'semana' : 'semanas'} criada para ${diasEscolhidos.join(', ')}${focaPace ? ' com tiros de pace' : ''} (alvo ${alvoKm} km${ritmoInfo}).`
     };
   }
 
@@ -464,7 +521,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
     ];
 
     const qtdRefeicoes = mealsMatch ? clamp(Number(mealsMatch[1]), 3, 6) : 4;
-    let mealsList = baseMeals.slice(0, Math.min(4, qtdRefeicoes));
+    const mealsList = baseMeals.slice(0, Math.min(4, qtdRefeicoes));
     if (qtdRefeicoes >= 5) {
       mealsList.push({
         id: 'm5', nome: 'Ceia', horario: '22:00',
