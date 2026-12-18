@@ -1,14 +1,45 @@
-import React from 'react';
-import { CheckCircle2, Circle, Timer, PlayCircle, Sparkles, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, Circle, Timer, PlayCircle, Sparkles, X, Plus } from 'lucide-react';
+
+const EMPTY_EXERCISE = {
+  nome: '',
+  series: '3x10-12',
+  descanso: '60s',
+  musculo: 'Peitoral',
+  carga: ''
+};
 
 export default function TreinoTab({
   state, selectedWorkout, onSelectWorkout, restSeconds, restRunning,
   onStartRest, onResetRest, onOpenAi, onToggleExercise, onUpdateLoad,
-  onOpenExerciseSwap, onOpenDemo
+  onAddExercise, onOpenExerciseSwap, onOpenDemo
 }) {
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [form, setForm] = useState(EMPTY_EXERCISE);
+
   const fichas = Object.keys(state.workouts || {});
   const activeKey = state.workouts?.[selectedWorkout] ? selectedWorkout : fichas[0] || 'A';
   const current = state.workouts?.[activeKey] || { titulo: `Ficha ${activeKey}`, exercicios: [] };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const nome = form.nome.trim();
+    if (!nome) return;
+
+    onAddExercise?.(activeKey, {
+      id: `ex-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      nome,
+      series: form.series.trim() || '3x10-12',
+      descanso: form.descanso.trim() || '60s',
+      musculo: form.musculo.trim() || 'Geral',
+      carga: form.carga.trim(),
+      feito: false,
+      url: `https://www.hipertrofia.org/blog/?s=${encodeURIComponent(nome)}`
+    });
+
+    setForm(EMPTY_EXERCISE);
+    setShowAddForm(false);
+  };
 
   return (
     <div className="space-y-5">
@@ -81,10 +112,78 @@ export default function TreinoTab({
       </div>
 
       <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
-        <h3 className="font-bold text-white">{current.titulo}</h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="font-bold text-white">{current.titulo}</h3>
+          <button
+            type="button"
+            onClick={() => setShowAddForm((v) => !v)}
+            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-orange-300"
+          >
+            <Plus className="w-3.5 h-3.5" /> Adicionar exercício
+          </button>
+        </div>
+
+        {showAddForm && (
+          <form onSubmit={handleSubmit} className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-3 space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-6 gap-2">
+              <input
+                type="text"
+                required
+                placeholder="Nome do exercício (ex: Crucifixo inclinado)"
+                value={form.nome}
+                onChange={(e) => setForm((p) => ({ ...p, nome: e.target.value }))}
+                className="sm:col-span-2 bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white"
+              />
+              <input
+                type="text"
+                placeholder="Séries (ex: 3x12)"
+                value={form.series}
+                onChange={(e) => setForm((p) => ({ ...p, series: e.target.value }))}
+                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white"
+              />
+              <input
+                type="text"
+                placeholder="Descanso (60s)"
+                value={form.descanso}
+                onChange={(e) => setForm((p) => ({ ...p, descanso: e.target.value }))}
+                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white"
+              />
+              <input
+                type="text"
+                placeholder="Músculo"
+                value={form.musculo}
+                onChange={(e) => setForm((p) => ({ ...p, musculo: e.target.value }))}
+                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white"
+              />
+              <input
+                type="text"
+                placeholder="Carga (kg)"
+                value={form.carga}
+                onChange={(e) => setForm((p) => ({ ...p, carga: e.target.value }))}
+                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => { setShowAddForm(false); setForm(EMPTY_EXERCISE); }}
+                className="px-3 py-1.5 rounded-lg bg-zinc-800 text-xs text-zinc-300"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                className="px-3.5 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 text-white text-xs font-semibold"
+              >
+                Salvar exercício
+              </button>
+            </div>
+          </form>
+        )}
+
         {current.exercicios.length === 0 ? (
           <p className="text-xs text-zinc-500 py-4 text-center">
-            Nenhum exercício nesta ficha. Use <strong className="text-orange-400">Gerar novo treino</strong> para montar suas fichas.
+            Nenhum exercício nesta ficha. Clique em <strong className="text-orange-300">Adicionar exercício</strong> ou use <strong className="text-orange-400">Gerar novo treino</strong>.
           </p>
         ) : (
           <div className="space-y-2">
