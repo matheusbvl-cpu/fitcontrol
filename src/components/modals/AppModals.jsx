@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Sparkles, ArrowLeftRight, X } from 'lucide-react';
 import { AI_EXERCISE_SUBS, AI_FOOD_SUBS } from '../../data/initialData';
 
@@ -11,6 +11,15 @@ export default function AppModals({
   const [customText, setCustomText] = useState('');
   const [aiText, setAiText] = useState('');
   const [aiResult, setAiResult] = useState('');
+
+  useEffect(() => {
+    setCustomText('');
+  }, [exerciseSwap, foodSwap]);
+
+  useEffect(() => {
+    setAiText('');
+    setAiResult('');
+  }, [aiRequest]);
 
   return (
     <>
