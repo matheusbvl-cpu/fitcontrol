@@ -24,37 +24,37 @@ import {
 } from 'lucide-react';
 
 // ============================================================
-// DADOS INICIAIS
+// DADOS INICIAIS (MODO COMPARTILHÁVEL — SEM DADOS PESSOAIS)
 // ============================================================
 const INITIAL_WORKOUTS = {
   A: {
     titulo: 'Ficha A — Peito, Ombros e Tríceps',
     exercicios: [
-      { id: 'a1', nome: 'Supino reto com barra', series: '4x8-10', descanso: '75s', musculo: 'Peitoral', carga: '60', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/28/supino-reto-com-barra/' },
-      { id: 'a2', nome: 'Supino inclinado com halteres', series: '3x10-12', descanso: '60s', musculo: 'Peitoral superior', carga: '22', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/12/supino-inclinado-com-halteres/' },
-      { id: 'a3', nome: 'Desenvolvimento com halteres', series: '3x10', descanso: '60s', musculo: 'Ombros', carga: '16', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/03/desenvolvimento-com-halteres/' },
-      { id: 'a4', nome: 'Elevação lateral com halteres', series: '3x12-15', descanso: '45s', musculo: 'Deltoide lateral', carga: '8', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' },
-      { id: 'a5', nome: 'Tríceps pulley com corda', series: '3x12', descanso: '45s', musculo: 'Tríceps', carga: '25', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/14/triceps-pulley/' }
+      { id: 'a1', nome: 'Supino reto com barra', series: '4x8-10', descanso: '75s', musculo: 'Peitoral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/28/supino-reto-com-barra/' },
+      { id: 'a2', nome: 'Supino inclinado com halteres', series: '3x10-12', descanso: '60s', musculo: 'Peitoral superior', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/12/supino-inclinado-com-halteres/' },
+      { id: 'a3', nome: 'Desenvolvimento com halteres', series: '3x10', descanso: '60s', musculo: 'Ombros', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/03/desenvolvimento-com-halteres/' },
+      { id: 'a4', nome: 'Elevação lateral com halteres', series: '3x12-15', descanso: '45s', musculo: 'Deltoide lateral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' },
+      { id: 'a5', nome: 'Tríceps pulley com corda', series: '3x12', descanso: '45s', musculo: 'Tríceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/14/triceps-pulley/' }
     ]
   },
   B: {
     titulo: 'Ficha B — Costas e Bíceps',
     exercicios: [
-      { id: 'b1', nome: 'Puxada frontal na polia', series: '4x10-12', descanso: '75s', musculo: 'Dorsais', carga: '50', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/10/puxada-frontal/' },
-      { id: 'b2', nome: 'Remada curvada com barra', series: '3x10', descanso: '75s', musculo: 'Costas médias', carga: '50', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/19/remada-curvada/' },
-      { id: 'b3', nome: 'Crucifixo inverso na máquina', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro', carga: '30', feito: false, url: 'https://www.hipertrofia.org/blog/2018/07/02/crucifixo-inverso/' },
-      { id: 'b4', nome: 'Rosca direta com barra', series: '3x10-12', descanso: '60s', musculo: 'Bíceps', carga: '24', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/17/rosca-direta/' },
-      { id: 'b5', nome: 'Rosca martelo com halteres', series: '3x12', descanso: '45s', musculo: 'Braquial / Antebraço', carga: '12', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/07/rosca-martelo/' }
+      { id: 'b1', nome: 'Puxada frontal na polia', series: '4x10-12', descanso: '75s', musculo: 'Dorsais', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/10/puxada-frontal/' },
+      { id: 'b2', nome: 'Remada curvada com barra', series: '3x10', descanso: '75s', musculo: 'Costas médias', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/19/remada-curvada/' },
+      { id: 'b3', nome: 'Crucifixo inverso na máquina', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/07/02/crucifixo-inverso/' },
+      { id: 'b4', nome: 'Rosca direta com barra', series: '3x10-12', descanso: '60s', musculo: 'Bíceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/17/rosca-direta/' },
+      { id: 'b5', nome: 'Rosca martelo com halteres', series: '3x12', descanso: '45s', musculo: 'Braquial / Antebraço', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/07/rosca-martelo/' }
     ]
   },
   C: {
     titulo: 'Ficha C — Pernas e Panturrilha',
     exercicios: [
-      { id: 'c1', nome: 'Agachamento livre', series: '4x8-10', descanso: '90s', musculo: 'Quadríceps / Glúteos', carga: '70', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/21/agachamento-livre/' },
-      { id: 'c2', nome: 'Cadeira extensora', series: '3x12', descanso: '60s', musculo: 'Quadríceps', carga: '45', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/24/cadeira-extensora/' },
-      { id: 'c3', nome: 'Stiff com barra', series: '3x10-12', descanso: '75s', musculo: 'Glúteos / Posterior', carga: '50', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/26/stiff/' },
-      { id: 'c4', nome: 'Mesa flexora', series: '3x12', descanso: '60s', musculo: 'Posterior de coxa', carga: '35', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/31/mesa-flexora/' },
-      { id: 'c5', nome: 'Panturrilha em pé', series: '4x15', descanso: '45s', musculo: 'Panturrilha', carga: '60', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/21/panturrilha-em-pe/' }
+      { id: 'c1', nome: 'Agachamento livre', series: '4x8-10', descanso: '90s', musculo: 'Quadríceps / Glúteos', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/21/agachamento-livre/' },
+      { id: 'c2', nome: 'Cadeira extensora', series: '3x12', descanso: '60s', musculo: 'Quadríceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/24/cadeira-extensora/' },
+      { id: 'c3', nome: 'Stiff com barra', series: '3x10-12', descanso: '75s', musculo: 'Glúteos / Posterior', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/26/stiff/' },
+      { id: 'c4', nome: 'Mesa flexora', series: '3x12', descanso: '60s', musculo: 'Posterior de coxa', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/31/mesa-flexora/' },
+      { id: 'c5', nome: 'Panturrilha em pé', series: '4x15', descanso: '45s', musculo: 'Panturrilha', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/21/panturrilha-em-pe/' }
     ]
   }
 };
@@ -65,7 +65,7 @@ const INITIAL_WEEK_SCHEDULE = [
   { dia: 'Quarta', treino: 'Musculação', foco: 'Costas e Bíceps', ficha: 'B', cardio: 'Mobilidade / Core' },
   { dia: 'Quinta', treino: 'Musculação', foco: 'Pernas e Panturrilha', ficha: 'C', cardio: 'Sem corrida' },
   { dia: 'Sexta', treino: 'Musculação', foco: 'Peito, Ombros e Tríceps', ficha: 'A', cardio: 'Corrida intervalada (4 km)' },
-  { dia: 'Sábado', treino: 'Futebol', foco: 'Resistência e Explosão', ficha: '-', cardio: 'Futebol (~6 km)' },
+  { dia: 'Sábado', treino: 'Cardio Livre', foco: 'Resistência', ficha: '-', cardio: 'Atividade aeróbica opcional' },
   { dia: 'Domingo', treino: 'Descanso', foco: 'Recuperação ativa', ficha: '-', cardio: 'Caminhada leve opcional' }
 ];
 
@@ -74,8 +74,7 @@ const INITIAL_RUNNING_PLAN = Array.from({ length: 8 }, (_, idx) => {
   return [
     { id: `r-${s}-1`, semana: s, dia: 'Terça', tipo: 'Leve / Conversado', distancia: Number((2.5 + s * 0.25).toFixed(1)), metaPace: '7:45 /km', feito: false, tempoReal: '', paceReal: '' },
     { id: `r-${s}-2`, semana: s, dia: 'Quinta', tipo: 'Ritmo / Progressivo', distancia: Number((3.0 + s * 0.2).toFixed(1)), metaPace: '7:10 /km', feito: false, tempoReal: '', paceReal: '' },
-    { id: `r-${s}-3`, semana: s, dia: 'Sexta', tipo: 'Longo / Simulado 5 km', distancia: Number(Math.min(5.0, 3.0 + s * 0.3).toFixed(1)), metaPace: '7:00 /km', feito: false, tempoReal: '', paceReal: '' },
-    { id: `r-${s}-4`, semana: s, dia: 'Sábado', tipo: 'Futebol', distancia: 6.0, metaPace: 'Livre', feito: false, tempoReal: '', paceReal: '' }
+    { id: `r-${s}-3`, semana: s, dia: 'Sexta', tipo: 'Longo / Simulado 5 km', distancia: Number(Math.min(5.0, 3.0 + s * 0.3).toFixed(1)), metaPace: '7:00 /km', feito: false, tempoReal: '', paceReal: '' }
   ];
 }).flat();
 
@@ -151,23 +150,13 @@ const INITIAL_SHOPPING_LIST = [
 
 const INITIAL_BODY_PROFILE = {
   sexo: 'M',
-  alturaCm: 175,
-  idade: 32,
-  metaPeso: 80,
-  metaBf: 15
+  alturaCm: '',
+  idade: '',
+  metaPeso: '',
+  metaBf: ''
 };
 
-const INITIAL_BODY_LOGS = [
-  {
-    id: 'bl1',
-    data: new Date().toISOString().split('T')[0],
-    peso: 84.5,
-    bfManual: '',
-    pescoco: 39,
-    cintura: 92,
-    quadril: 100
-  }
-];
+const INITIAL_BODY_LOGS = [];
 
 const INITIAL_ABS_MOBILITY = [
   {
@@ -203,7 +192,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: focaPeito || focaOmbro ? '4x8-10' : '4x10',
             descanso: '75s',
             musculo: 'Peitoral',
-            carga: '26',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/03/28/supino-reto-com-barra/'
           },
@@ -213,7 +202,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: '3x10-12',
             descanso: '60s',
             musculo: 'Peitoral superior',
-            carga: '50',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/04/12/supino-inclinado-com-halteres/'
           },
@@ -223,7 +212,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: focaOmbro ? '4x12-15' : '3x10-12',
             descanso: '60s',
             musculo: 'Ombros',
-            carga: '14',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/05/03/desenvolvimento-com-halteres/'
           },
@@ -233,7 +222,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: '3x12-15',
             descanso: '45s',
             musculo: 'Peitoral',
-            carga: '20',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/'
           },
@@ -243,7 +232,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: focaBracos ? '4x12' : '3x12',
             descanso: '45s',
             musculo: 'Tríceps',
-            carga: '22',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/06/14/triceps-pulley/'
           }
@@ -258,7 +247,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: focaCostas ? '4x8-10' : '4x10-12',
             descanso: '75s',
             musculo: 'Dorsais',
-            carga: '50',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/05/10/puxada-frontal/'
           },
@@ -268,7 +257,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: '4x10',
             descanso: '75s',
             musculo: 'Costas médias',
-            carga: '55',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/04/19/remada-curvada/'
           },
@@ -278,7 +267,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: '3x12-15',
             descanso: '45s',
             musculo: 'Posterior de ombro',
-            carga: '25',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/07/02/crucifixo-inverso/'
           },
@@ -288,7 +277,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: focaBracos ? '4x10-12' : '3x10-12',
             descanso: '60s',
             musculo: 'Bíceps',
-            carga: '12',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/05/17/rosca-direta/'
           },
@@ -298,7 +287,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: focaBracos ? '4x12' : '3x12',
             descanso: '45s',
             musculo: 'Bíceps',
-            carga: '25',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/06/07/rosca-martelo/'
           }
@@ -313,7 +302,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: focaPernas ? '4x8-10' : '4x10',
             descanso: '90s',
             musculo: 'Quadríceps / Glúteos',
-            carga: '120',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/03/21/agachamento-livre/'
           },
@@ -323,7 +312,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: '3x10 cada',
             descanso: '60s',
             musculo: 'Quadríceps',
-            carga: '14',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/05/24/cadeira-extensora/'
           },
@@ -333,7 +322,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: focaPernas ? '4x10-12' : '3x12',
             descanso: '75s',
             musculo: 'Glúteos / Posterior',
-            carga: '22',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/04/26/stiff/'
           },
@@ -343,7 +332,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: '3x12',
             descanso: '60s',
             musculo: 'Posterior de coxa',
-            carga: '40',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/05/31/mesa-flexora/'
           },
@@ -353,7 +342,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
             series: '4x15',
             descanso: '45s',
             musculo: 'Panturrilha',
-            carga: '45',
+            carga: '',
             feito: false,
             url: 'https://www.hipertrofia.org/blog/2018/06/21/panturrilha-em-pe/'
           }
@@ -361,7 +350,6 @@ function applySmartAiRequest(prev, tipo, rawText) {
       }
     };
 
-    // Detecta quantidade de dias ou dias da semana para atualizar a agenda semanal
     const freqMatch = txt.match(/([3-6])\s*x|([3-6])\s*dias/);
     const freq = freqMatch ? Number(freqMatch[1] || freqMatch[2]) : null;
     const updatedSchedule = (prev.weekSchedule || INITIAL_WEEK_SCHEDULE).map((d, idx) => {
@@ -441,19 +429,6 @@ function applySmartAiRequest(prev, tipo, rawText) {
           paceReal: ''
         };
       });
-      if (!diasEscolhidos.includes('Sábado')) {
-        itensSemana.push({
-          id: `r-${s}-fut-${Date.now()}`,
-          semana: s,
-          dia: 'Sábado',
-          tipo: 'Futebol',
-          distancia: 6.0,
-          metaPace: 'Livre',
-          feito: false,
-          tempoReal: '',
-          paceReal: ''
-        });
-      }
       return itensSemana;
     }).flat();
 
@@ -603,12 +578,12 @@ function calcNavyBf(profile, log) {
   if (log.bfManual !== '' && log.bfManual != null && !isNaN(Number(log.bfManual))) {
     return Number(log.bfManual).toFixed(1);
   }
-  const h = Number(profile.alturaCm || 175);
+  const h = Number(profile?.alturaCm || 175);
   const waist = Number(log.cintura);
   const neck = Number(log.pescoco);
   const hip = Number(log.quadril);
-  if (!waist || !neck) return null;
-  if (profile.sexo === 'F') {
+  if (!waist || !neck || !h) return null;
+  if (profile?.sexo === 'F') {
     if (!hip) return null;
     const val = 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(h) - 78.387;
     return val > 0 ? val.toFixed(1) : null;
@@ -664,7 +639,7 @@ export default function App() {
 
   const [state, setState] = useState(() => {
     try {
-      const saved = localStorage.getItem('fitcontrol_state_v1');
+      const saved = localStorage.getItem('fitcontrol_state_public_v1');
       if (saved) return JSON.parse(saved);
     } catch (err) {
       // ignora erro de leitura
@@ -689,7 +664,7 @@ export default function App() {
   // Salvar automaticamente
   useEffect(() => {
     try {
-      localStorage.setItem('fitcontrol_state_v1', JSON.stringify(state));
+      localStorage.setItem('fitcontrol_state_public_v1', JSON.stringify(state));
     } catch (err) {
       // ignora erro de armazenamento
     }
@@ -1160,7 +1135,7 @@ export default function App() {
                   {latestBody.peso ? `${latestBody.peso} kg` : '—'}
                 </p>
                 <p className="text-[11px] text-sky-400 mt-1">
-                  BF est.: {latestBf ? `${latestBf}%` : '—'} • Meta: {state.bodyProfile.metaPeso} kg
+                  BF est.: {latestBf ? `${latestBf}%` : '—'} • Meta: {state.bodyProfile.metaPeso ? `${state.bodyProfile.metaPeso} kg` : '—'}
                 </p>
               </div>
             </div>
@@ -1465,7 +1440,7 @@ export default function App() {
 
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-xs text-zinc-400">Volume da Semana {selectedRunWeek} (corridas + futebol)</p>
+                <p className="text-xs text-zinc-400">Volume da Semana {selectedRunWeek}</p>
                 <p className="text-sm font-bold text-white mt-0.5">
                   <span className="text-emerald-400">{weekKmDone.toFixed(1)} km</span> concluídos de {weekKmTotal.toFixed(1)} km planejados
                 </p>
@@ -1870,10 +1845,12 @@ export default function App() {
             {/* Gráfico de Evolução */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
               <h3 className="font-bold text-white text-sm">Gráfico de Evolução (Peso vs. Meta)</h3>
-              {(() => {
+              {state.bodyLogs.length === 0 ? (
+                <p className="text-xs text-zinc-500">Registre sua primeira medição acima para ver o gráfico.</p>
+              ) : (() => {
                 const ordered = [...state.bodyLogs].reverse();
                 const weights = ordered.map((l) => Number(l.peso)).filter((n) => !isNaN(n));
-                const meta = Number(state.bodyProfile.metaPeso || 80);
+                const meta = Number(state.bodyProfile.metaPeso || weights[weights.length - 1] || 75);
                 const minW = Math.min(...weights, meta) - 1;
                 const maxW = Math.max(...weights, meta) + 1;
                 const range = Math.max(1, maxW - minW);
@@ -1887,18 +1864,22 @@ export default function App() {
                 return (
                   <div className="bg-zinc-950/60 border border-zinc-800 rounded-xl p-3">
                     <svg viewBox="0 0 300 110" className="w-full h-32">
-                      <line
-                        x1="10"
-                        x2="290"
-                        y1={toY(meta)}
-                        y2={toY(meta)}
-                        stroke="#10b981"
-                        strokeDasharray="4 4"
-                        strokeWidth="1.5"
-                      />
-                      <text x="14" y={Math.max(12, toY(meta) - 4)} fill="#10b981" fontSize="9">
-                        Meta: {meta} kg
-                      </text>
+                      {state.bodyProfile.metaPeso && (
+                        <>
+                          <line
+                            x1="10"
+                            x2="290"
+                            y1={toY(meta)}
+                            y2={toY(meta)}
+                            stroke="#10b981"
+                            strokeDasharray="4 4"
+                            strokeWidth="1.5"
+                          />
+                          <text x="14" y={Math.max(12, toY(meta) - 4)} fill="#10b981" fontSize="9">
+                            Meta: {meta} kg
+                          </text>
+                        </>
+                      )}
                       {ordered.length > 1 && (
                         <polyline fill="none" stroke="#f97316" strokeWidth="2.5" points={pts} />
                       )}
@@ -1923,37 +1904,41 @@ export default function App() {
             {/* Histórico de Medições */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
               <h3 className="font-bold text-white text-sm">Histórico de Medições</h3>
-              <div className="space-y-2">
-                {state.bodyLogs.map((log) => (
-                  <div
-                    key={log.id}
-                    className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/60 border border-zinc-800 rounded-xl px-3.5 py-2.5"
-                  >
-                    <div>
-                      <p className="text-xs font-bold text-white flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-orange-400" /> {log.data} — {log.peso} kg
-                      </p>
-                      <p className="text-[11px] text-zinc-400">
-                        BF%: {calcNavyBf(state.bodyProfile, log) || '—'}% • Cintura: {log.cintura || '—'} cm • Pescoço: {log.pescoco || '—'} cm
-                      </p>
+              {state.bodyLogs.length === 0 ? (
+                <p className="text-xs text-zinc-500">Nenhuma medição registrada ainda.</p>
+              ) : (
+                <div className="space-y-2">
+                  {state.bodyLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="flex flex-wrap items-center justify-between gap-2 bg-zinc-950/60 border border-zinc-800 rounded-xl px-3.5 py-2.5"
+                    >
+                      <div>
+                        <p className="text-xs font-bold text-white flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-orange-400" /> {log.data} — {log.peso} kg
+                        </p>
+                        <p className="text-[11px] text-zinc-400">
+                          BF%: {calcNavyBf(state.bodyProfile, log) || '—'}% • Cintura: {log.cintura || '—'} cm • Pescoço: {log.pescoco || '—'} cm
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => setBodyForm(log)}
+                          className="text-xs text-sky-400 hover:underline"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          onClick={() => handleDeleteBodyLog(log.id)}
+                          className="text-xs text-red-400 hover:underline"
+                        >
+                          Excluir
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex gap-2">
-                      <button
-                        onClick={() => setBodyForm(log)}
-                        className="text-xs text-sky-400 hover:underline"
-                      >
-                        Editar
-                      </button>
-                      <button
-                        onClick={() => handleDeleteBodyLog(log.id)}
-                        className="text-xs text-red-400 hover:underline"
-                      >
-                        Excluir
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Acompanhamento por Fotos */}
