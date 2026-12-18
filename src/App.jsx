@@ -19,7 +19,7 @@ const NAV_ITEMS = [
 const AI_PROMPTS = {
   treino: { tipo: 'treino', titulo: 'Gerar novo treino', placeholder: 'Ex: Quero focar mais em ombros e costas, treinando 4x por semana...' },
   corrida: { tipo: 'corrida', titulo: 'Gerar novo treino', placeholder: 'Ex: Quero adaptar a planilha para 3 corridas na semana focando em baixar o pace...' },
-  dieta: { tipo: 'dieta', titulo: 'Gerar nova dieta', placeholder: 'Ex: Quero um cardápio prático com 2.000 kcal e sem lactose...' }
+  dieta: { tipo: 'dieta', titulo: 'Gerar nova dieta', placeholder: 'Ex: Quero 16/8, sem lactose, baixo custo ou encaixe pós-pizza...' }
 };
 
 export default function App() {
@@ -34,6 +34,8 @@ export default function App() {
   const [exerciseSwap, setExerciseSwap] = useState(null);
   const [foodSwap, setFoodSwap] = useState(null);
   const [aiRequest, setAiRequest] = useState(null);
+
+  const needsOnboarding = !fit.state?.bodyProfile?.onboardingCompleted;
 
   useEffect(() => {
     if (!restRunning) return undefined;
@@ -90,6 +92,10 @@ export default function App() {
         exerciseSwap={exerciseSwap} onCloseExerciseSwap={() => setExerciseSwap(null)} onApplyExerciseSwap={fit.swapExercise}
         foodSwap={foodSwap} onCloseFoodSwap={() => setFoodSwap(null)} onApplyFoodSwap={fit.swapFood}
         aiRequest={aiRequest} onCloseAiRequest={() => setAiRequest(null)} onRunAiRequest={fit.runAiRequest} aiHistory={fit.state.aiHistory}
+        meals={fit.state.meals}
+        bodyOnboardingOpen={needsOnboarding}
+        bodyProfile={fit.state.bodyProfile}
+        onCompleteBodyOnboarding={fit.completeBodyOnboarding}
       />
     </div>
   );
