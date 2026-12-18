@@ -23,39 +23,80 @@ export const INITIAL_ABS_MOBILITY = [];
 
 export const INITIAL_BODY_PROFILE = {
   sexo: 'M',
+  pesoKg: '',
   alturaCm: '',
   idade: '',
+  nivelAtividade: 'moderado',
+  objetivo: 'recomposicao',
   metaPeso: '',
-  metaBf: ''
+  metaBf: '',
+  onboardingCompleted: false
 };
 
 export const INITIAL_BODY_LOGS = [];
 
+export const FOOD_CATALOG = [
+  // Proteínas
+  { id: 'cat-frango', nome: 'Peito de frango grelhado', categoria: 'proteina', unidade: 'g', baseQtd: 100, kcal: 165, p: 31, c: 0, g: 3.6, tags: ['sem_lactose', 'gluten_free', 'baixo_custo', 'sem_carne_vermelha'] },
+  { id: 'cat-tilapia', nome: 'Filé de tilápia grelhado', categoria: 'proteina', unidade: 'g', baseQtd: 100, kcal: 128, p: 26, c: 0, g: 2.7, tags: ['sem_lactose', 'gluten_free', 'sem_carne_vermelha', 'peixe'] },
+  { id: 'cat-patinho', nome: 'Patinho moído magro', categoria: 'proteina', unidade: 'g', baseQtd: 100, kcal: 175, p: 29, c: 0, g: 6, tags: ['sem_lactose', 'gluten_free', 'carne_vermelha'] },
+  { id: 'cat-atum', nome: 'Atum ao natural (escorrido)', categoria: 'proteina', unidade: 'g', baseQtd: 100, kcal: 116, p: 25.5, c: 0, g: 0.8, tags: ['sem_lactose', 'gluten_free', 'sem_carne_vermelha', 'peixe', 'baixo_custo'] },
+  { id: 'cat-ovo', nome: 'Ovos inteiros mexidos', categoria: 'proteina', unidade: 'g', baseQtd: 100, kcal: 148, p: 12.6, c: 1.1, g: 10, tags: ['gluten_free', 'vegetariano', 'baixo_custo'] },
+  { id: 'cat-tofu', nome: 'Tofu firme grelhado', categoria: 'proteina', unidade: 'g', baseQtd: 100, kcal: 110, p: 12, c: 2.5, g: 6, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'sem_carne_vermelha'] },
+  { id: 'cat-whey', nome: 'Whey protein concentrado', categoria: 'proteina', unidade: 'g', baseQtd: 30, kcal: 120, p: 24, c: 3, g: 1.5, tags: ['gluten_free', 'vegetariano', 'sem_carne_vermelha'] },
+  { id: 'cat-prot-veg', nome: 'Proteína vegetal isolada', categoria: 'proteina', unidade: 'g', baseQtd: 30, kcal: 115, p: 24, c: 2, g: 1.2, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'sem_carne_vermelha'] },
+
+  // Carboidratos
+  { id: 'cat-arroz-int', nome: 'Arroz integral cozido', categoria: 'carbo', unidade: 'g', baseQtd: 100, kcal: 124, p: 2.6, c: 25.8, g: 1, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'baixo_custo'] },
+  { id: 'cat-batata-doce', nome: 'Batata-doce cozida', categoria: 'carbo', unidade: 'g', baseQtd: 100, kcal: 86, p: 1.6, c: 20.1, g: 0.1, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'baixo_custo'] },
+  { id: 'cat-mandioca', nome: 'Mandioca cozida', categoria: 'carbo', unidade: 'g', baseQtd: 100, kcal: 125, p: 0.6, c: 30.1, g: 0.3, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'baixo_custo'] },
+  { id: 'cat-aveia', nome: 'Aveia em flocos', categoria: 'carbo', unidade: 'g', baseQtd: 100, kcal: 389, p: 16.9, c: 66.3, g: 6.9, tags: ['sem_lactose', 'vegetariano', 'vegano', 'baixo_custo'] },
+  { id: 'cat-pao-int', nome: 'Pão 100% integral (fatias)', categoria: 'carbo', unidade: 'g', baseQtd: 50, kcal: 135, p: 6, c: 23, g: 2, tags: ['sem_lactose', 'vegetariano', 'vegano'] },
+  { id: 'cat-macarrao-int', nome: 'Macarrão integral cozido', categoria: 'carbo', unidade: 'g', baseQtd: 100, kcal: 131, p: 5.3, c: 26.5, g: 1.1, tags: ['sem_lactose', 'vegetariano', 'vegano'] },
+
+  // Frutas
+  { id: 'cat-banana', nome: 'Banana prata', categoria: 'fruta', unidade: 'g', baseQtd: 100, kcal: 89, p: 1.1, c: 22.8, g: 0.3, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'baixo_custo'] },
+  { id: 'cat-maca', nome: 'Maçã média', categoria: 'fruta', unidade: 'g', baseQtd: 130, kcal: 68, p: 0.4, c: 18, g: 0.2, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] },
+  { id: 'cat-mamao', nome: 'Mamão papaia', categoria: 'fruta', unidade: 'g', baseQtd: 150, kcal: 65, p: 0.8, c: 16, g: 0.2, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] },
+  { id: 'cat-morango', nome: 'Morango fresco', categoria: 'fruta', unidade: 'g', baseQtd: 100, kcal: 32, p: 0.7, c: 7.7, g: 0.3, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'low_carb_ok'] },
+
+  // Gorduras
+  { id: 'cat-azeite', nome: 'Azeite de oliva extra virgem', categoria: 'gordura', unidade: 'g', baseQtd: 10, kcal: 88, p: 0, c: 0, g: 10, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'low_carb_ok'] },
+  { id: 'cat-abacate', nome: 'Abacate', categoria: 'gordura', unidade: 'g', baseQtd: 100, kcal: 160, p: 2, c: 8.5, g: 14.7, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'low_carb_ok'] },
+  { id: 'cat-castanhas', nome: 'Castanhas / Nozes', categoria: 'gordura', unidade: 'g', baseQtd: 25, kcal: 162, p: 3.8, c: 3.5, g: 15.8, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'low_carb_ok'] },
+  { id: 'cat-pasta-amendoim', nome: 'Pasta de amendoim integral', categoria: 'gordura', unidade: 'g', baseQtd: 20, kcal: 120, p: 5, c: 4, g: 10, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'amendoim'] },
+
+  // Vegetais / Laticínios complementares
+  { id: 'cat-salada', nome: 'Salada verde + legumes cozidos', categoria: 'vegetal', unidade: 'g', baseQtd: 150, kcal: 55, p: 2.2, c: 10.5, g: 0.4, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'baixo_custo'] },
+  { id: 'cat-feijao', nome: 'Feijão carioca cozido', categoria: 'gordura', unidade: 'g', baseQtd: 100, kcal: 76, p: 4.8, c: 13.6, g: 0.5, tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'baixo_custo'] },
+  { id: 'cat-iogurte', nome: 'Iogurte natural integral', categoria: 'proteina', unidade: 'g', baseQtd: 150, kcal: 102, p: 6.5, c: 8.5, g: 4.5, tags: ['gluten_free', 'vegetariano', 'laticinio'] }
+];
+
 export const AI_FOOD_SUBS = {
   proteina: [
-    { nome: '150 g tilápia grelhada', kcal: 190, p: 39, c: 0, g: 4 },
-    { nome: '140 g carne moída magra (patinho)', kcal: 240, p: 32, c: 0, g: 12 },
-    { nome: '160 g atum ao natural', kcal: 185, p: 40, c: 0, g: 2 }
+    { nome: '150 g tilápia grelhada', kcal: 192, p: 39, c: 0, g: 4, categoria: 'proteina', tags: ['sem_lactose', 'gluten_free', 'sem_carne_vermelha'] },
+    { nome: '140 g patinho moído magro', kcal: 245, p: 41, c: 0, g: 8.4, categoria: 'proteina', tags: ['sem_lactose', 'gluten_free', 'carne_vermelha'] },
+    { nome: '160 g atum ao natural', kcal: 186, p: 41, c: 0, g: 1.3, categoria: 'proteina', tags: ['sem_lactose', 'gluten_free', 'sem_carne_vermelha'] },
+    { nome: '180 g tofu firme grelhado', kcal: 198, p: 22, c: 4.5, g: 10.8, categoria: 'proteina', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] }
   ],
   carbo: [
-    { nome: '160 g mandioca cozida', kcal: 200, p: 2, c: 46, g: 0 },
-    { nome: '150 g macarrão integral cozido', kcal: 190, p: 7, c: 38, g: 1 },
-    { nome: '2 fatias de pão de forma 100% integral', kcal: 140, p: 6, c: 24, g: 2 }
+    { nome: '160 g mandioca cozida', kcal: 200, p: 1, c: 48, g: 0.5, categoria: 'carbo', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] },
+    { nome: '150 g macarrão integral cozido', kcal: 197, p: 8, c: 40, g: 1.7, categoria: 'carbo', tags: ['sem_lactose', 'vegetariano', 'vegano'] },
+    { nome: '100 g pão 100% integral (2 fatias)', kcal: 270, p: 12, c: 46, g: 4, categoria: 'carbo', tags: ['sem_lactose', 'vegetariano', 'vegano'] }
   ],
   fruta: [
-    { nome: '1 maçã média', kcal: 80, p: 0, c: 21, g: 0 },
-    { nome: '150 g mamão papaia', kcal: 65, p: 1, c: 16, g: 0 },
-    { nome: '1 pera média', kcal: 85, p: 0, c: 22, g: 0 }
+    { nome: '130 g maçã média', kcal: 68, p: 0.4, c: 18, g: 0.2, categoria: 'fruta', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] },
+    { nome: '150 g mamão papaia', kcal: 65, p: 0.8, c: 16, g: 0.2, categoria: 'fruta', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] },
+    { nome: '100 g morango fresco', kcal: 32, p: 0.7, c: 7.7, g: 0.3, categoria: 'fruta', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] }
   ],
   gordura: [
-    { nome: '20 g castanha-do-pará / nozes', kcal: 130, p: 3, c: 3, g: 13 },
-    { nome: '80 g abacate', kcal: 128, p: 1, c: 6, g: 12 },
-    { nome: '15 g pasta de amendoim integral', kcal: 95, p: 4, c: 3, g: 8 }
+    { nome: '25 g castanhas / nozes', kcal: 162, p: 3.8, c: 3.5, g: 15.8, categoria: 'gordura', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] },
+    { nome: '100 g abacate', kcal: 160, p: 2, c: 8.5, g: 14.7, categoria: 'gordura', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] },
+    { nome: '20 g pasta de amendoim integral', kcal: 120, p: 5, c: 4, g: 10, categoria: 'gordura', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano', 'amendoim'] }
   ],
   vegetal: [
-    { nome: 'Abobrinha e tomate grelhados (150 g)', kcal: 60, p: 2, c: 12, g: 0 },
-    { nome: 'Mix de folhas verdes + cenoura ralada', kcal: 55, p: 2, c: 11, g: 0 },
-    { nome: 'Vagem e couve-flor cozidas (150 g)', kcal: 70, p: 4, c: 13, g: 0 }
+    { nome: '150 g salada verde + legumes cozidos', kcal: 55, p: 2.2, c: 10.5, g: 0.4, categoria: 'vegetal', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] },
+    { nome: '150 g abobrinha e brócolis no vapor', kcal: 48, p: 3.1, c: 8.2, g: 0.4, categoria: 'vegetal', tags: ['sem_lactose', 'gluten_free', 'vegetariano', 'vegano'] }
   ]
 };
 
