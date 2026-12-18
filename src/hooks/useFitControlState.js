@@ -120,6 +120,21 @@ export function useFitControlState() {
       }
     }));
 
+  const addExercise = (ficha, exercise) =>
+    setState((p) => {
+      const target = p.workouts?.[ficha] || { titulo: `Ficha ${ficha}`, exercicios: [] };
+      return {
+        ...p,
+        workouts: {
+          ...p.workouts,
+          [ficha]: {
+            ...target,
+            exercicios: [...(target.exercicios || []), exercise]
+          }
+        }
+      };
+    });
+
   const toggleRun = (id) =>
     setState((p) => ({ ...p, runningPlan: p.runningPlan.map((r) => (r.id === id ? { ...r, feito: !r.feito } : r)) }));
 
@@ -190,7 +205,7 @@ export function useFitControlState() {
 
   return {
     state, addWater, resetDay, exportBackup, importBackup,
-    toggleExercise, updateExerciseLoad, swapExercise,
+    toggleExercise, updateExerciseLoad, swapExercise, addExercise,
     toggleRun, updateRunField, toggleMeal, swapFood, addFoodToMeal,
     toggleShoppingItem, addShoppingItem, clearBoughtShopping,
     saveBodyLog, deleteBodyLog, addBodyPhoto, deleteBodyPhoto, runAiRequest
