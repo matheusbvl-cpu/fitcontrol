@@ -1,0 +1,107 @@
+import React, { useState } from 'react';
+import { Sparkles, ArrowLeftRight, X } from 'lucide-react';
+import { AI_EXERCISE_SUBS, AI_FOOD_SUBS } from '../../data/initialData';
+
+export default function AppModals({
+  demoExercise, onCloseDemo,
+  exerciseSwap, onCloseExerciseSwap, onApplyExerciseSwap,
+  foodSwap, onCloseFoodSwap, onApplyFoodSwap,
+  aiRequest, onCloseAiRequest, onRunAiRequest, aiHistory
+}) {
+  const [customText, setCustomText] = useState('');
+  const [aiText, setAiText] = useState('');
+  const [aiResult, setAiResult] = useState('');
+
+  return (
+    <>
+      {demoExercise && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div><h3 className="font-bold text-white text-sm">{demoExercise.nome}</h3><p className="text-xs text-zinc-400">{demoExercise.musculo} • {demoExercise.series}</p></div>
+              <button onClick={onCloseDemo} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button onClick={onCloseDemo} className="px-3 py-2 rounded-xl bg-zinc-800 text-xs text-zinc-300 font-semibold">Fechar</button>
+              <a href={demoExercise.url} target="_blank" rel="noopener noreferrer" className="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-semibold">Abrir guia</a>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {exerciseSwap && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div><h3 className="font-bold text-white flex items-center gap-2 text-sm"><Sparkles className="w-4 h-4 text-orange-400" /> Trocar Exercício</h3><p className="text-xs text-zinc-400">{exerciseSwap.ex.nome}</p></div>
+              <button onClick={onCloseExerciseSwap} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="space-y-2">
+              {(AI_EXERCISE_SUBS[exerciseSwap.ex.musculo] || ['Variante na máquina', 'Variante com halteres']).map((sug) => (
+                <button key={sug} onClick={() => { onApplyExerciseSwap(exerciseSwap.ficha, exerciseSwap.ex.id, sug); setCustomText(''); }} className="w-full flex items-center justify-between p-3 rounded-xl bg-zinc-950/70 border border-zinc-800 text-xs font-semibold text-white">
+                  {sug} <ArrowLeftRight className="w-4 h-4 text-orange-400" />
+                </button>
+              ))}
+            </div>
+            <form onSubmit={(e) => { e.preventDefault(); if (!customText.trim()) return; onApplyExerciseSwap(exerciseSwap.ficha, exerciseSwap.ex.id, customText.trim()); setCustomText(''); }} className="flex gap-2">
+              <input type="text" value={customText} onChange={(e) => setCustomText(e.target.value)} placeholder="Outro exercício..." className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="submit" className="px-3 py-2 rounded-xl bg-orange-500 text-white text-xs font-semibold">Trocar</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {foodSwap && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div><h3 className="font-bold text-white flex items-center gap-2 text-sm"><Sparkles className="w-4 h-4 text-orange-400" /> Trocar Alimento</h3><p className="text-xs text-zinc-400">{foodSwap.mealName}: {foodSwap.food.nome}</p></div>
+              <button onClick={onCloseFoodSwap} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
+            </div>
+            <div className="space-y-2">
+              {(AI_FOOD_SUBS[foodSwap.food.categoria] || AI_FOOD_SUBS.carbo).map((sug) => (
+                <button key={sug.nome} onClick={() => { onApplyFoodSwap(foodSwap.mealId, foodSwap.food.id, sug); setCustomText(''); }} className="w-full flex items-center justify-between p-3 rounded-xl bg-zinc-950/70 border border-zinc-800 text-left">
+                  <div><p className="text-xs font-semibold text-white">{sug.nome}</p><p className="text-[11px] text-zinc-400">{sug.kcal} kcal • P: {sug.p}g</p></div>
+                  <ArrowLeftRight className="w-4 h-4 text-orange-400" />
+                </button>
+              ))}
+            </div>
+            <form onSubmit={(e) => { e.preventDefault(); if (!customText.trim()) return; onApplyFoodSwap(foodSwap.mealId, foodSwap.food.id, { ...foodSwap.food, nome: customText.trim() }); setCustomText(''); }} className="flex gap-2">
+              <input type="text" value={customText} onChange={(e) => setCustomText(e.target.value)} placeholder="Outra substituição..." className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="submit" className="px-3 py-2 rounded-xl bg-orange-500 text-white text-xs font-semibold">Aplicar</button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {aiRequest && (
+        <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="font-bold text-white flex items-center gap-2 text-sm"><Sparkles className="w-4 h-4 text-orange-400" /> {aiRequest.titulo}</h3>
+              <button onClick={() => { setAiResult(''); setAiText(''); onCloseAiRequest(); }} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
+            </div>
+            {aiResult ? (
+              <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-4 text-center space-y-2">
+                <p className="text-sm font-bold text-emerald-400">Alteração aplicada!</p>
+                <p className="text-xs text-zinc-300">{aiResult}</p>
+                <button onClick={() => { setAiResult(''); setAiText(''); onCloseAiRequest(); }} className="px-4 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-semibold">Fechar</button>
+              </div>
+            ) : (
+              <form onSubmit={(e) => { e.preventDefault(); if (!aiText.trim()) return; setAiResult(onRunAiRequest(aiRequest.tipo, aiText.trim())); }} className="space-y-3">
+                <textarea rows={4} required value={aiText} onChange={(e) => setAiText(e.target.value)} placeholder={aiRequest.placeholder} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-white resize-none" />
+                {(aiHistory || []).slice(0, 3).map((h) => (
+                  <div key={h.id} className="text-[11px] text-zinc-400 bg-zinc-950/60 rounded-lg px-2.5 py-1.5"><span className="text-orange-400 uppercase font-semibold">{h.tipo}</span> • {h.texto}</div>
+                ))}
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={onCloseAiRequest} className="px-3 py-2 rounded-xl bg-zinc-800 text-xs text-zinc-300 font-semibold">Cancelar</button>
+                  <button type="submit" className="px-4 py-2 rounded-xl bg-orange-500 text-white text-xs font-semibold">Enviar para IA</button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
