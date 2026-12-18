@@ -10,11 +10,21 @@ export function applySmartAiRequest(prev, tipo, rawText) {
     const focaOmbro = txt.includes('ombro');
     const focaPeito = txt.includes('peito') || txt.includes('peitoral');
     const focaCostas = txt.includes('costa') || txt.includes('dorsal');
-    const focaBracos = txt.includes('braço') || txt.includes('braco') || txt.includes('bíceps') || txt.includes('biceps') || txt.includes('tríceps') || txt.includes('triceps');
-    const focaPernas = txt.includes('perna') || txt.includes('coxa') || txt.includes('glúteo') || txt.includes('gluteo');
+    const focaBracos =
+      txt.includes('braço') ||
+      txt.includes('braco') ||
+      txt.includes('bíceps') ||
+      txt.includes('biceps') ||
+      txt.includes('tríceps') ||
+      txt.includes('triceps');
+    const focaPernas =
+      txt.includes('perna') ||
+      txt.includes('coxa') ||
+      txt.includes('glúteo') ||
+      txt.includes('gluteo');
     const emCasa = txt.includes('casa') || txt.includes('halter') || txt.includes('sem academia');
 
-    const altWorkouts = {
+    const baseWorkouts = {
       A: {
         titulo: `Ficha A — ${focaOmbro ? 'Ênfase Ombros' : focaPeito ? 'Ênfase Peito' : 'Peito, Ombros e Tríceps'} (IA)`,
         exercicios: [
@@ -49,17 +59,81 @@ export function applySmartAiRequest(prev, tipo, rawText) {
 
     const freqMatch = txt.match(/([3-6])\s*x|([3-6])\s*dias/);
     const freq = freqMatch ? Number(freqMatch[1] || freqMatch[2]) : null;
+
+    let finalWorkouts = baseWorkouts;
+
+    if (freq === 5) {
+      finalWorkouts = {
+        A: { ...baseWorkouts.A, titulo: 'Ficha A (Dia 1) — Peito e Tríceps (IA)' },
+        B: { ...baseWorkouts.B, titulo: 'Ficha B (Dia 2) — Costas e Bíceps (IA)' },
+        C: { ...baseWorkouts.C, titulo: 'Ficha C (Dia 3) — Pernas e Glúteos (IA)' },
+        D: {
+          titulo: 'Ficha D (Dia 4) — Ombros e Trapézio (IA)',
+          exercicios: [
+            { id: uid('d1'), nome: emCasa ? 'Desenvolvimento com halteres' : 'Desenvolvimento militar com barra', series: '4x8-10', descanso: '75s', musculo: 'Ombros', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/03/desenvolvimento-com-halteres/' },
+            { id: uid('d2'), nome: emCasa ? 'Elevação lateral com halteres' : 'Elevação lateral no cabo', series: '4x12-15', descanso: '45s', musculo: 'Deltoide lateral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' },
+            { id: uid('d3'), nome: 'Crucifixo inverso na máquina', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/07/02/crucifixo-inverso/' },
+            { id: uid('d4'), nome: 'Remada alta com halteres', series: '3x12', descanso: '60s', musculo: 'Deltoide lateral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' }
+          ]
+        },
+        E: {
+          titulo: 'Ficha E (Dia 5) — Posterior, Core e Reforço (IA)',
+          exercicios: [
+            { id: uid('e1'), nome: 'Stiff com barra', series: '4x10', descanso: '75s', musculo: 'Glúteos / Posterior', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/26/stiff/' },
+            { id: uid('e2'), nome: 'Mesa flexora', series: '3x12', descanso: '60s', musculo: 'Posterior de coxa', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/31/mesa-flexora/' },
+            { id: uid('e3'), nome: 'Rosca martelo com halteres', series: '3x12', descanso: '45s', musculo: 'Braquial / Antebraço', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/07/rosca-martelo/' },
+            { id: uid('e4'), nome: 'Panturrilha em pé', series: '4x15', descanso: '45s', musculo: 'Panturrilha', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/21/panturrilha-em-pe/' }
+          ]
+        }
+      };
+    } else if (freq === 6) {
+      finalWorkouts = {
+        A: { ...baseWorkouts.A, titulo: 'Ficha A (Dia 1) — Push 1 (Peito/Ombro/Tríceps)' },
+        B: { ...baseWorkouts.B, titulo: 'Ficha B (Dia 2) — Pull 1 (Costas/Bíceps)' },
+        C: { ...baseWorkouts.C, titulo: 'Ficha C (Dia 3) — Legs 1 (Quadríceps/Panturrilha)' },
+        D: {
+          titulo: 'Ficha D (Dia 4) — Push 2 (Ênfase Ombros/Peito)',
+          exercicios: baseWorkouts.A.exercicios.map((ex) => ({ ...ex, id: uid('d') }))
+        },
+        E: {
+          titulo: 'Ficha E (Dia 5) — Pull 2 (Ênfase Dorsais/Bíceps)',
+          exercicios: baseWorkouts.B.exercicios.map((ex) => ({ ...ex, id: uid('e') }))
+        },
+        F: {
+          titulo: 'Ficha F (Dia 6) — Legs 2 (Ênfase Posterior/Glúteos)',
+          exercicios: baseWorkouts.C.exercicios.map((ex) => ({ ...ex, id: uid('f') }))
+        }
+      };
+    }
+
+    const fichaKeys = Object.keys(finalWorkouts);
     const updatedSchedule = (prev.weekSchedule || INITIAL_WEEK_SCHEDULE).map((d, idx) => {
+      if (freq === 6) {
+        const map6 = ['A', 'B', 'C', 'D', 'E', 'F'];
+        if (idx < 6) {
+          const k = map6[idx];
+          return { ...d, treino: 'Musculação', ficha: k, foco: finalWorkouts[k].titulo };
+        }
+        return { ...d, treino: 'Descanso', ficha: '-', foco: 'Recuperação ativa' };
+      }
+      if (freq === 5) {
+        const map5 = ['A', 'B', 'C', 'D', 'E'];
+        if (idx < 5) {
+          const k = map5[idx];
+          return { ...d, treino: 'Musculação', ficha: k, foco: finalWorkouts[k].titulo };
+        }
+        return { ...d, treino: 'Descanso', ficha: '-', foco: 'Recuperação ativa' };
+      }
       if (freq === 3) {
-        if (idx === 0) return { ...d, treino: 'Musculação', ficha: 'A', foco: altWorkouts.A.titulo };
-        if (idx === 2) return { ...d, treino: 'Musculação', ficha: 'B', foco: altWorkouts.B.titulo };
-        if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'C', foco: altWorkouts.C.titulo };
+        if (idx === 0) return { ...d, treino: 'Musculação', ficha: 'A', foco: finalWorkouts.A.titulo };
+        if (idx === 2) return { ...d, treino: 'Musculação', ficha: 'B', foco: finalWorkouts.B.titulo };
+        if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'C', foco: finalWorkouts.C.titulo };
         if (idx === 1 || idx === 3) return { ...d, treino: 'Descanso / Cardio', ficha: '-', foco: 'Recuperação ativa' };
       } else if (freq === 4) {
-        if (idx === 0) return { ...d, treino: 'Musculação', ficha: 'A', foco: altWorkouts.A.titulo };
-        if (idx === 1) return { ...d, treino: 'Musculação', ficha: 'B', foco: altWorkouts.B.titulo };
-        if (idx === 3) return { ...d, treino: 'Musculação', ficha: 'C', foco: altWorkouts.C.titulo };
-        if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'A', foco: altWorkouts.A.titulo };
+        if (idx === 0) return { ...d, treino: 'Musculação', ficha: 'A', foco: finalWorkouts.A.titulo };
+        if (idx === 1) return { ...d, treino: 'Musculação', ficha: 'B', foco: finalWorkouts.B.titulo };
+        if (idx === 3) return { ...d, treino: 'Musculação', ficha: 'C', foco: finalWorkouts.C.titulo };
+        if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'A', foco: finalWorkouts.A.titulo };
         if (idx === 2) return { ...d, treino: 'Descanso / Cardio', ficha: '-', foco: 'Mobilidade / Core' };
       }
       return d;
@@ -76,8 +150,8 @@ export function applySmartAiRequest(prev, tipo, rawText) {
     ].filter(Boolean);
 
     return {
-      updatedState: { ...prev, workouts: altWorkouts, weekSchedule: updatedSchedule },
-      resumo: `Fichas A, B e C atualizadas com sucesso${detalhes.length ? ` (${detalhes.join(', ')})` : ''}.`
+      updatedState: { ...prev, workouts: finalWorkouts, weekSchedule: updatedSchedule },
+      resumo: `Fichas (${fichaKeys.join(', ')}) atualizadas com sucesso${detalhes.length ? ` (${detalhes.join(', ')})` : ''}.`
     };
   }
 
