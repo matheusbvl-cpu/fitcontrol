@@ -7,7 +7,15 @@ export default function CorridaTab({ state, selectedRunWeek, onSelectWeek, onOpe
   const [showStravaImport, setShowStravaImport] = useState(false);
   const [stravaMsg, setStravaMsg] = useState('');
 
-  const weekRuns = state.runningPlan.filter((r) => r.semana === selectedRunWeek);
+  const availableWeeks = Array.from(
+    new Set((state.runningPlan || []).map((r) => Number(r.semana)).filter((n) => !Number.isNaN(n)))
+  ).sort((a, b) => a - b);
+
+  const activeWeek = availableWeeks.includes(selectedRunWeek)
+    ? selectedRunWeek
+    : availableWeeks[0] || 1;
+
+  const weekRuns = state.runningPlan.filter((r) => r.semana === activeWeek);
   const weekKmTotal = weekRuns.reduce((acc, r) => acc + Number(r.distancia || 0), 0);
   const weekKmDone = weekRuns.filter((r) => r.feito).reduce((acc, r) => acc + Number(r.distancia || 0), 0);
 
@@ -60,16 +68,26 @@ export default function CorridaTab({ state, selectedRunWeek, onSelectWeek, onOpe
         </div>
       )}
 
-      <div className="flex gap-1.5 overflow-x-auto pb-1">
-        {[1, 2, 3, 4, 5, 6, 7, 8].map((w) => (
-          <button key={w} onClick={() => onSelectWeek(w)} className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 ${selectedRunWeek === w ? 'bg-emerald-500 text-white' : 'bg-zinc-900 border border-zinc-800 text-zinc-400'}`}>
-            Sem. {w}
-          </button>
-        ))}
-      </div>
+      {availableWeeks.length > 0 && (
+        <div className="flex gap-1.5 overflow-x-auto pb-1">
+          {availableWeeks.map((w) => (
+            <button
+              key={w}
+              onClick={() => onSelectWeek(w)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 ${
+                activeWeek === w ? 'bg-emerald-500 text-white' : 'bg-zinc-900 border border-zinc-800 text-zinc-400'
+              }`}
+            >
+              Sem. {w}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-bold text-white"><span className="text-emerald-400">{weekKmDone.toFixed(1)} km</span> concluídos de {weekKmTotal.toFixed(1)} km</p>
+        <p className="text-sm font-bold text-white">
+          <span className="text-emerald-400">{weekKmDone.toFixed(1)} km</span> concluídos de {weekKmTotal.toFixed(1)} km
+        </p>
         <div className="w-full sm:w-48 h-2 bg-zinc-800 rounded-full overflow-hidden">
           <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${weekKmTotal ? Math.min(100, Math.round((weekKmDone / weekKmTotal) * 100)) : 0}%` }} />
         </div>
