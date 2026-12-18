@@ -77,6 +77,26 @@ const EXERCISE_BANK = {
   ]
 };
 
+const WEEKDAY_PATTERNS = [
+  { label: 'Segunda', regex: /\bseg(?:unda(?:-feira)?)?\b/i },
+  { label: 'Terça', regex: /\bter(?:[cç]a(?:-feira)?)?\b/i },
+  { label: 'Quarta', regex: /\bqua(?:rta(?:-feira)?)?\b/i },
+  { label: 'Quinta', regex: /\bqui(?:nta(?:-feira)?)?\b/i },
+  { label: 'Sexta', regex: /\bsex(?:ta(?:-feira)?)?\b/i },
+  { label: 'Sábado', regex: /\bs[áa]b(?:ado)?\b/i },
+  { label: 'Domingo', regex: /\bdom(?:ingo)?\b/i }
+];
+
+function extractWeekDays(txt) {
+  const found = [];
+  for (const { label, regex } of WEEKDAY_PATTERNS) {
+    if (regex.test(txt) && !found.includes(label)) {
+      found.push(label);
+    }
+  }
+  return found;
+}
+
 function clamp(num, min, max) {
   return Math.max(min, Math.min(max, num));
 }
@@ -421,7 +441,7 @@ export function getSmartFoodSubs(food, meals = [], aiHistory = []) {
   );
 
   const used = new Set((meals || []).flatMap((m) => (m.alimentos || []).map((a) => a.nome.toLowerCase())));
-  const ranked = candidates
+  return candidates
     .map((c) => {
       const scaled = scaleCatalogItem(c, targetKcal, Number(food?.p || 0));
       const diff = Math.abs(scaled.kcal - targetKcal) + (used.has(scaled.nome.toLowerCase()) ? 80 : 0);
@@ -430,8 +450,6 @@ export function getSmartFoodSubs(food, meals = [], aiHistory = []) {
     .sort((a, b) => a._diff - b._diff)
     .slice(0, 4)
     .map(({ _diff, ...rest }) => rest);
-
-  return ranked;
 }
 
 export function applySmartAiRequest(prev, tipo, rawText) {
@@ -489,8 +507,9 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       }
     };
 
+    const daysDetected = extractWeekDays(txt);
     const freqMatch = txt.match(/([2-6])\s*x|([2-6])\s*dias/);
-    const freq = freqMatch ? Number(freqMatch[1] || freqMatch[2]) : null;
+    const freq = daysDetected.length > 0 ? daysDetected.length : freqMatch ? Number(freqMatch[1] || freqMatch[2]) : null;
     let finalWorkouts = baseWorkouts;
 
     if (freq === 2) {
@@ -536,6 +555,14 @@ export function applySmartAiRequest(prev, tipo, rawText) {
 
     const fichaKeys = Object.keys(finalWorkouts);
     const updatedSchedule = (prev.weekSchedule || INITIAL_WEEK_SCHEDULE).map((d, idx) => {
+      if (daysDetected.length > 0) {
+        const dayIndex = daysDetected.indexOf(d.dia);
+        if (dayIndex !== -1) {
+          const fichaKey = fichaKeys[dayIndex % fichaKeys.length];
+          return { ...d, treino: 'Musculação', ficha: fichaKey, foco: finalWorkouts[fichaKey].titulo };
+        }
+        return { ...d, treino: 'Descanso / Cardio', ficha: '-', foco: 'Recuperação ativa' };
+      }
       if (freq === 6) return idx < 6 ? { ...d, treino: 'Musculação', ficha: ['A', 'B', 'C', 'D', 'E', 'F'][idx], foco: finalWorkouts[['A', 'B', 'C', 'D', 'E', 'F'][idx]].titulo } : { ...d, treino: 'Descanso', ficha: '-', foco: 'Recuperação ativa' };
       if (freq === 5) return idx < 5 ? { ...d, treino: 'Musculação', ficha: ['A', 'B', 'C', 'D', 'E'][idx], foco: finalWorkouts[['A', 'B', 'C', 'D', 'E'][idx]].titulo } : { ...d, treino: 'Descanso', ficha: '-', foco: 'Recuperação ativa' };
       if (freq === 4) {
@@ -575,7 +602,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       evitaJoelho && 'proteção de joelho',
       evitaLombar && 'proteção de lombar',
       emCasa && 'adaptado para casa/halteres',
-      freq && `agenda ajustada para ${freq}x na semana`,
+      daysDetected.length > 0 ? `dias: ${daysDetected.join(', ')}` : freq && `agenda ajustada para ${freq}x na semana`,
       semanas > 0 && `ciclo de ${semanas} semanas`
     ].filter(Boolean);
 
@@ -591,15 +618,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
     const quer21k = /21k|21 km|meia/.test(txt);
     const quer10k = /10k|10 km/.test(txt);
     const quer3k = /3k|3 km/.test(txt);
-    const diasMap = [
-      { key: 'seg', label: 'Segunda' }, { key: 'ter', label: 'Terça' }, { key: 'qua', label: 'Quarta' },
-      { key: 'qui', label: 'Quinta' }, { key: 'sex', label: 'Sexta' }, { key: 'sáb', label: 'Sábado' },
-      { key: 'sab', label: 'Sábado' }, { key: 'dom', label: 'Domingo' }
-    ];
-    const diasDetectados = [];
-    diasMap.forEach(({ key, label }) => {
-      if (txt.includes(key) && !diasDetectados.includes(label)) diasDetectados.push(label);
-    });
+    const diasDetectados = extractWeekDays(txt);
     const freqMatch = txt.match(/([2-5])\s*(x|dias|corridas)/);
     const diasEscolhidos = diasDetectados.length > 0 ? diasDetectados : freqMatch && Number(freqMatch[1]) === 2 ? ['Terça', 'Sexta'] : freqMatch && Number(freqMatch[1]) === 4 ? ['Segunda', 'Terça', 'Quinta', 'Sábado'] : ['Terça', 'Quinta', 'Sexta'];
     const alvoKm = quer21k ? 21.1 : quer10k ? 10 : quer3k ? 3 : 5;
