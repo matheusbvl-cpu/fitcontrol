@@ -3,6 +3,137 @@ import { INITIAL_WEEK_SCHEDULE } from '../data/initialData';
 let seq = 0;
 const uid = (prefix) => `${prefix}-${Date.now()}-${++seq}`;
 
+const EXERCISE_BANK = {
+  Peitoral: [
+    { nome: 'Supino inclinado com halteres', series: '3x10-12', descanso: '60s', musculo: 'Peitoral superior' },
+    { nome: 'Crucifixo reto com halteres', series: '3x12-15', descanso: '45s', musculo: 'Peitoral' },
+    { nome: 'Supino na máquina', series: '3x10-12', descanso: '60s', musculo: 'Peitoral' },
+    { nome: 'Paralelas / Mergulho assistido', series: '3x8-12', descanso: '75s', musculo: 'Peitoral' }
+  ],
+  'Peitoral superior': [
+    { nome: 'Supino inclinado na máquina', series: '3x10-12', descanso: '60s', musculo: 'Peitoral superior' },
+    { nome: 'Crucifixo inclinado com halteres', series: '3x12-15', descanso: '45s', musculo: 'Peitoral superior' },
+    { nome: 'Flexão inclinada', series: '3x12-15', descanso: '45s', musculo: 'Peitoral superior' }
+  ],
+  Ombros: [
+    { nome: 'Desenvolvimento Arnold', series: '3x10-12', descanso: '60s', musculo: 'Ombros' },
+    { nome: 'Elevação frontal com halteres', series: '3x12-15', descanso: '45s', musculo: 'Ombros' },
+    { nome: 'Desenvolvimento na máquina', series: '3x10-12', descanso: '60s', musculo: 'Ombros' }
+  ],
+  'Deltoide lateral': [
+    { nome: 'Elevação lateral no cabo', series: '3x12-15', descanso: '45s', musculo: 'Deltoide lateral' },
+    { nome: 'Elevação lateral na máquina', series: '3x12-15', descanso: '45s', musculo: 'Deltoide lateral' },
+    { nome: 'Remada alta com halteres', series: '3x12', descanso: '60s', musculo: 'Deltoide lateral' }
+  ],
+  Tríceps: [
+    { nome: 'Tríceps francês com halter', series: '3x12', descanso: '45s', musculo: 'Tríceps' },
+    { nome: 'Tríceps testa com barra W', series: '3x10-12', descanso: '60s', musculo: 'Tríceps' },
+    { nome: 'Tríceps na polia barra reta', series: '3x12-15', descanso: '45s', musculo: 'Tríceps' }
+  ],
+  Dorsais: [
+    { nome: 'Pulldown na polia', series: '3x12-15', descanso: '60s', musculo: 'Dorsais' },
+    { nome: 'Puxada triângulo na polia', series: '3x10-12', descanso: '75s', musculo: 'Dorsais' },
+    { nome: 'Barra fixa (ou graviton)', series: '3x8-10', descanso: '75s', musculo: 'Dorsais' }
+  ],
+  'Costas médias': [
+    { nome: 'Remada baixa na polia', series: '3x10-12', descanso: '60s', musculo: 'Costas médias' },
+    { nome: 'Remada cavalinho', series: '3x10', descanso: '75s', musculo: 'Costas médias' },
+    { nome: 'Remada unilateral com halter', series: '3x10-12', descanso: '60s', musculo: 'Costas médias' }
+  ],
+  'Posterior de ombro': [
+    { nome: 'Face pull com corda', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro' },
+    { nome: 'Crucifixo inverso com halteres', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro' },
+    { nome: 'Voador inverso', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro' }
+  ],
+  Bíceps: [
+    { nome: 'Rosca alternada com halteres', series: '3x10-12', descanso: '60s', musculo: 'Bíceps' },
+    { nome: 'Rosca Scott na máquina', series: '3x10-12', descanso: '60s', musculo: 'Bíceps' },
+    { nome: 'Rosca direta no cabo', series: '3x12-15', descanso: '45s', musculo: 'Bíceps' }
+  ],
+  'Braquial / Antebraço': [
+    { nome: 'Rosca martelo no cabo', series: '3x12', descanso: '45s', musculo: 'Braquial / Antebraço' },
+    { nome: 'Rosca inversa com barra', series: '3x12-15', descanso: '45s', musculo: 'Braquial / Antebraço' }
+  ],
+  'Quadríceps / Glúteos': [
+    { nome: 'Leg press 45°', series: '3x10-12', descanso: '75s', musculo: 'Quadríceps / Glúteos' },
+    { nome: 'Agachamento búlgaro', series: '3x10 cada', descanso: '75s', musculo: 'Quadríceps / Glúteos' },
+    { nome: 'Agachamento no hack', series: '3x10-12', descanso: '75s', musculo: 'Quadríceps / Glúteos' }
+  ],
+  Quadríceps: [
+    { nome: 'Afundo com halteres', series: '3x10 cada', descanso: '60s', musculo: 'Quadríceps' },
+    { nome: 'Cadeira extensora unilateral', series: '3x12-15', descanso: '60s', musculo: 'Quadríceps' }
+  ],
+  'Glúteos / Posterior': [
+    { nome: 'Elevação pélvica na máquina', series: '3x10-12', descanso: '75s', musculo: 'Glúteos / Posterior' },
+    { nome: 'Stiff com halteres', series: '3x10-12', descanso: '75s', musculo: 'Glúteos / Posterior' }
+  ],
+  'Posterior de coxa': [
+    { nome: 'Cadeira flexora', series: '3x12', descanso: '60s', musculo: 'Posterior de coxa' },
+    { nome: 'Flexora em pé', series: '3x12-15', descanso: '60s', musculo: 'Posterior de coxa' }
+  ],
+  Panturrilha: [
+    { nome: 'Panturrilha sentado', series: '4x15', descanso: '45s', musculo: 'Panturrilha' },
+    { nome: 'Panturrilha no leg press', series: '4x15', descanso: '45s', musculo: 'Panturrilha' }
+  ]
+};
+
+export function generateContextualExercise(currentWorkout, aiHistory = []) {
+  const existing = currentWorkout?.exercicios || [];
+  const existingNames = new Set(existing.map((e) => (e.nome || '').trim().toLowerCase()));
+  const titleLower = (currentWorkout?.titulo || '').toLowerCase();
+  const recentWorkoutPrompt =
+    (aiHistory || []).find((h) => h.tipo === 'treino')?.texto?.toLowerCase() || '';
+
+  const muscleCounts = {};
+  for (const ex of existing) {
+    if (ex.musculo) {
+      muscleCounts[ex.musculo] = (muscleCounts[ex.musculo] || 0) + 1;
+    }
+  }
+
+  let candidateMuscles = Object.keys(muscleCounts).sort((a, b) => muscleCounts[a] - muscleCounts[b]);
+  if (candidateMuscles.length === 0) {
+    if (titleLower.includes('costa') || titleLower.includes('pull')) {
+      candidateMuscles = ['Dorsais', 'Costas médias', 'Bíceps'];
+    } else if (titleLower.includes('perna') || titleLower.includes('leg')) {
+      candidateMuscles = ['Quadríceps / Glúteos', 'Posterior de coxa', 'Panturrilha'];
+    } else {
+      candidateMuscles = ['Peitoral', 'Ombros', 'Tríceps'];
+    }
+  }
+
+  const prefersHome = recentWorkoutPrompt.includes('casa') || recentWorkoutPrompt.includes('halter');
+  const commonSeries = existing[0]?.series || '3x10-12';
+  const commonRest = existing[0]?.descanso || '60s';
+
+  for (const m of candidateMuscles) {
+    const options = EXERCISE_BANK[m] || [];
+    const available = options.filter((o) => !existingNames.has(o.nome.toLowerCase()));
+    const chosen =
+      available.find((o) =>
+        prefersHome ? /halter|flexão|búlgaro|unilateral/i.test(o.nome) : true
+      ) || available[0];
+    if (chosen) {
+      return {
+        nome: chosen.nome,
+        series: chosen.series || commonSeries,
+        descanso: chosen.descanso || commonRest,
+        musculo: chosen.musculo || m,
+        carga: ''
+      };
+    }
+  }
+
+  const fallbackMuscle = candidateMuscles[0] || 'Geral';
+  return {
+    nome: `Variação complementar (${fallbackMuscle})`,
+    series: commonSeries,
+    descanso: commonRest,
+    musculo: fallbackMuscle,
+    carga: ''
+  };
+}
+
 export function applySmartAiRequest(prev, tipo, rawText) {
   const txt = (rawText || '').toLowerCase();
 
