@@ -77,6 +77,46 @@ const EXERCISE_BANK = {
   ]
 };
 
+function clamp(num, min, max) {
+  return Math.max(min, Math.min(max, num));
+}
+
+function extractWeeks(txt, fallback = 8) {
+  const m = txt.match(/(\d{1,2})\s*(?:semanas?|sem\.?|weeks?)/i);
+  if (!m) return fallback;
+  return clamp(Number(m[1]), 1, 24);
+}
+
+function applyWorkoutStyle(ex, { forca, resistencia, evitaOmbro, evitaJoelho, evitaLombar }) {
+  let nome = ex.nome;
+  let series = ex.series;
+  let descanso = ex.descanso;
+
+  if (forca) {
+    series = '4-5x5-6';
+    descanso = '120s';
+  } else if (resistencia) {
+    series = '3x15-20';
+    descanso = '40s';
+  }
+
+  if (evitaOmbro && /desenvolvimento|elevação lateral|remada alta|supino/i.test(nome)) {
+    if (/desenvolvimento/i.test(nome)) nome = 'Elevação frontal neutra no cabo';
+    else if (/supino/i.test(nome)) nome = 'Crucifixo na máquina (amplitude curta)';
+    else if (/remada alta/i.test(nome)) nome = 'Face pull leve';
+  }
+
+  if (evitaJoelho && /agachamento|leg press|afundo|extensora/i.test(nome)) {
+    nome = 'Elevação pélvica na máquina';
+  }
+
+  if (evitaLombar && /stiff|remada curvada|agachamento livre/i.test(nome)) {
+    nome = /remada/i.test(nome) ? 'Remada apoiada no peito (máquina)' : 'Cadeira flexora';
+  }
+
+  return { ...ex, nome, series, descanso };
+}
+
 export function generateContextualExercise(currentWorkout, aiHistory = []) {
   const existing = currentWorkout?.exercicios || [];
   const existingNames = new Set(existing.map((e) => (e.nome || '').trim().toLowerCase()));
@@ -154,6 +194,14 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       txt.includes('glúteo') ||
       txt.includes('gluteo');
     const emCasa = txt.includes('casa') || txt.includes('halter') || txt.includes('sem academia');
+    const forca = txt.includes('força') || txt.includes('forca') || txt.includes('carga');
+    const resistencia = txt.includes('resistência') || txt.includes('resistencia') || txt.includes('condicionamento');
+    const evitaOmbro = /dor.*ombro|lesão.*ombro|lesao.*ombro|sem ombro/.test(txt);
+    const evitaJoelho = /dor.*joelho|lesão.*joelho|lesao.*joelho|sem joelho/.test(txt);
+    const evitaLombar = /dor.*lombar|lesão.*lombar|lesao.*lombar|sem lombar/.test(txt);
+    const semanas = extractWeeks(txt, 0);
+
+    const styleOpts = { forca, resistencia, evitaOmbro, evitaJoelho, evitaLombar };
 
     const baseWorkouts = {
       A: {
@@ -164,7 +212,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
           { id: uid('a3'), nome: focaOmbro ? 'Elevação lateral no cabo' : 'Desenvolvimento Arnold', series: focaOmbro ? '4x12-15' : '3x10-12', descanso: '60s', musculo: 'Ombros', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/03/desenvolvimento-com-halteres/' },
           { id: uid('a4'), nome: emCasa ? 'Crucifixo com halteres' : 'Crucifixo no crossover', series: '3x12-15', descanso: '45s', musculo: 'Peitoral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' },
           { id: uid('a5'), nome: focaBracos ? 'Tríceps testa com barra W' : 'Tríceps francês com halter', series: focaBracos ? '4x12' : '3x12', descanso: '45s', musculo: 'Tríceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/14/triceps-pulley/' }
-        ]
+        ].map((ex) => applyWorkoutStyle(ex, styleOpts))
       },
       B: {
         titulo: `Ficha B — ${focaCostas ? 'Ênfase Costas' : focaBracos ? 'Ênfase Braços' : 'Costas e Bíceps'} (IA)`,
@@ -174,7 +222,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
           { id: uid('b3'), nome: emCasa ? 'Crucifixo inverso com halteres' : 'Face pull com corda', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/07/02/crucifixo-inverso/' },
           { id: uid('b4'), nome: 'Rosca alternada com halteres', series: focaBracos ? '4x10-12' : '3x10-12', descanso: '60s', musculo: 'Bíceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/17/rosca-direta/' },
           { id: uid('b5'), nome: emCasa ? 'Rosca martelo com halteres' : 'Rosca Scott na máquina', series: focaBracos ? '4x12' : '3x12', descanso: '45s', musculo: 'Bíceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/07/rosca-martelo/' }
-        ]
+        ].map((ex) => applyWorkoutStyle(ex, styleOpts))
       },
       C: {
         titulo: `Ficha C — ${focaPernas ? 'Ênfase Pernas' : 'Pernas e Panturrilha'} (IA)`,
@@ -184,16 +232,21 @@ export function applySmartAiRequest(prev, tipo, rawText) {
           { id: uid('c3'), nome: 'Stiff com halteres', series: focaPernas ? '4x10-12' : '3x12', descanso: '75s', musculo: 'Glúteos / Posterior', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/26/stiff/' },
           { id: uid('c4'), nome: emCasa ? 'Elevação pélvica com halter' : 'Cadeira flexora', series: '3x12', descanso: '60s', musculo: 'Posterior de coxa', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/31/mesa-flexora/' },
           { id: uid('c5'), nome: emCasa ? 'Panturrilha unilateral no degrau' : 'Panturrilha sentado', series: '4x15', descanso: '45s', musculo: 'Panturrilha', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/21/panturrilha-em-pe/' }
-        ]
+        ].map((ex) => applyWorkoutStyle(ex, styleOpts))
       }
     };
 
-    const freqMatch = txt.match(/([3-6])\s*x|([3-6])\s*dias/);
+    const freqMatch = txt.match(/([2-6])\s*x|([2-6])\s*dias/);
     const freq = freqMatch ? Number(freqMatch[1] || freqMatch[2]) : null;
 
     let finalWorkouts = baseWorkouts;
 
-    if (freq === 5) {
+    if (freq === 2) {
+      finalWorkouts = {
+        A: { ...baseWorkouts.A, titulo: 'Ficha A (Dia 1) — Superior / Full A (IA)' },
+        B: { ...baseWorkouts.C, titulo: 'Ficha B (Dia 2) — Inferior / Full B (IA)' }
+      };
+    } else if (freq === 5) {
       finalWorkouts = {
         A: { ...baseWorkouts.A, titulo: 'Ficha A (Dia 1) — Peito e Tríceps (IA)' },
         B: { ...baseWorkouts.B, titulo: 'Ficha B (Dia 2) — Costas e Bíceps (IA)' },
@@ -205,7 +258,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
             { id: uid('d2'), nome: emCasa ? 'Elevação lateral com halteres' : 'Elevação lateral no cabo', series: '4x12-15', descanso: '45s', musculo: 'Deltoide lateral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' },
             { id: uid('d3'), nome: 'Crucifixo inverso na máquina', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/07/02/crucifixo-inverso/' },
             { id: uid('d4'), nome: 'Remada alta com halteres', series: '3x12', descanso: '60s', musculo: 'Deltoide lateral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' }
-          ]
+          ].map((ex) => applyWorkoutStyle(ex, styleOpts))
         },
         E: {
           titulo: 'Ficha E (Dia 5) — Posterior, Core e Reforço (IA)',
@@ -214,7 +267,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
             { id: uid('e2'), nome: 'Mesa flexora', series: '3x12', descanso: '60s', musculo: 'Posterior de coxa', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/31/mesa-flexora/' },
             { id: uid('e3'), nome: 'Rosca martelo com halteres', series: '3x12', descanso: '45s', musculo: 'Braquial / Antebraço', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/07/rosca-martelo/' },
             { id: uid('e4'), nome: 'Panturrilha em pé', series: '4x15', descanso: '45s', musculo: 'Panturrilha', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/21/panturrilha-em-pe/' }
-          ]
+          ].map((ex) => applyWorkoutStyle(ex, styleOpts))
         }
       };
     } else if (freq === 6) {
@@ -255,17 +308,23 @@ export function applySmartAiRequest(prev, tipo, rawText) {
         }
         return { ...d, treino: 'Descanso', ficha: '-', foco: 'Recuperação ativa' };
       }
-      if (freq === 3) {
-        if (idx === 0) return { ...d, treino: 'Musculação', ficha: 'A', foco: finalWorkouts.A.titulo };
-        if (idx === 2) return { ...d, treino: 'Musculação', ficha: 'B', foco: finalWorkouts.B.titulo };
-        if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'C', foco: finalWorkouts.C.titulo };
-        if (idx === 1 || idx === 3) return { ...d, treino: 'Descanso / Cardio', ficha: '-', foco: 'Recuperação ativa' };
-      } else if (freq === 4) {
+      if (freq === 4) {
         if (idx === 0) return { ...d, treino: 'Musculação', ficha: 'A', foco: finalWorkouts.A.titulo };
         if (idx === 1) return { ...d, treino: 'Musculação', ficha: 'B', foco: finalWorkouts.B.titulo };
         if (idx === 3) return { ...d, treino: 'Musculação', ficha: 'C', foco: finalWorkouts.C.titulo };
         if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'A', foco: finalWorkouts.A.titulo };
         if (idx === 2) return { ...d, treino: 'Descanso / Cardio', ficha: '-', foco: 'Mobilidade / Core' };
+      }
+      if (freq === 2) {
+        if (idx === 1) return { ...d, treino: 'Musculação', ficha: 'A', foco: finalWorkouts.A.titulo };
+        if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'B', foco: finalWorkouts.B.titulo };
+        return { ...d, treino: 'Descanso / Cardio', ficha: '-', foco: 'Recuperação ativa' };
+      }
+      if (freq === 3) {
+        if (idx === 0) return { ...d, treino: 'Musculação', ficha: 'A', foco: finalWorkouts.A.titulo };
+        if (idx === 2) return { ...d, treino: 'Musculação', ficha: 'B', foco: finalWorkouts.B.titulo };
+        if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'C', foco: finalWorkouts.C.titulo };
+        if (idx === 1 || idx === 3) return { ...d, treino: 'Descanso / Cardio', ficha: '-', foco: 'Recuperação ativa' };
       }
       return d;
     });
@@ -276,8 +335,14 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       focaCostas && 'ênfase em costas',
       focaBracos && 'ênfase em braços',
       focaPernas && 'ênfase em pernas',
+      forca && 'foco em força',
+      resistencia && 'foco em resistência',
+      evitaOmbro && 'proteção de ombro',
+      evitaJoelho && 'proteção de joelho',
+      evitaLombar && 'proteção de lombar',
       emCasa && 'adaptado para casa/halteres',
-      freq && `agenda ajustada para ${freq}x na semana`
+      freq && `agenda ajustada para ${freq}x na semana`,
+      semanas > 0 && `ciclo de ${semanas} semanas`
     ].filter(Boolean);
 
     return {
@@ -287,9 +352,11 @@ export function applySmartAiRequest(prev, tipo, rawText) {
   }
 
   if (tipo === 'corrida') {
+    const semanas = extractWeeks(txt, 8);
     const focaPace = txt.includes('pace') || txt.includes('velocidade') || txt.includes('rápido') || txt.includes('rapido') || txt.includes('tiro');
+    const quer21k = txt.includes('21k') || txt.includes('21 km') || txt.includes('meia');
     const quer10k = txt.includes('10k') || txt.includes('10 km');
-    const quer5k = txt.includes('5k') || txt.includes('5 km');
+    const quer3k = txt.includes('3k') || txt.includes('3 km');
     const diasMap = [
       { key: 'seg', label: 'Segunda' }, { key: 'ter', label: 'Terça' }, { key: 'qua', label: 'Quarta' },
       { key: 'qui', label: 'Quinta' }, { key: 'sex', label: 'Sexta' }, { key: 'sáb', label: 'Sábado' },
@@ -299,21 +366,38 @@ export function applySmartAiRequest(prev, tipo, rawText) {
     diasMap.forEach(({ key, label }) => {
       if (txt.includes(key) && !diasDetectados.includes(label)) diasDetectados.push(label);
     });
-    const freqMatch = txt.match(/([2-4])\s*(x|dias|corridas)/);
-    const diasEscolhidos = diasDetectados.length > 0 ? diasDetectados : freqMatch && Number(freqMatch[1]) === 2 ? ['Terça', 'Sexta'] : ['Terça', 'Quinta', 'Sexta'];
+    const freqMatch = txt.match(/([2-5])\s*(x|dias|corridas)/);
+    const diasEscolhidos =
+      diasDetectados.length > 0
+        ? diasDetectados
+        : freqMatch && Number(freqMatch[1]) === 2
+        ? ['Terça', 'Sexta']
+        : freqMatch && Number(freqMatch[1]) === 4
+        ? ['Segunda', 'Terça', 'Quinta', 'Sábado']
+        : ['Terça', 'Quinta', 'Sexta'];
 
-    const newPlan = Array.from({ length: 8 }, (_, idx) => {
+    const alvoKm = quer21k ? 21.1 : quer10k ? 10 : quer3k ? 3 : 5;
+    const progressRatio = (s) => (semanas === 1 ? 1 : (s - 1) / (semanas - 1));
+
+    const newPlan = Array.from({ length: semanas }, (_, idx) => {
       const s = idx + 1;
+      const p = progressRatio(s);
       return diasEscolhidos.map((dia, di) => {
         const isLongo = di === diasEscolhidos.length - 1;
         const isTiro = !isLongo && di === 1 && focaPace;
-        const distBase = quer10k ? 4.0 + s * 0.7 : quer5k ? 2.5 + s * 0.3 : 2.5 + s * 0.25;
-        const distancia = Number(Math.min(quer10k ? 10 : 6, isLongo ? distBase + 0.8 : distBase).toFixed(1));
+        const baseLongo = Math.max(2.5, alvoKm * (0.55 + 0.45 * p));
+        const distancia = Number(
+          Math.min(alvoKm, isLongo ? baseLongo : baseLongo * (isTiro ? 0.65 : 0.72)).toFixed(1)
+        );
         return {
           id: uid(`r-${s}-${di}`),
           semana: s,
           dia,
-          tipo: isTiro ? 'Intervalado (Tiros 400m)' : isLongo ? (quer10k ? 'Longo / Simulado 10 km' : 'Longo / Simulado 5 km') : 'Leve / Conversado',
+          tipo: isTiro
+            ? 'Intervalado (Tiros 400m)'
+            : isLongo
+            ? `Longo / Simulado ${alvoKm} km`
+            : 'Leve / Conversado',
           distancia,
           metaPace: isTiro ? '6:20 /km' : isLongo ? (focaPace ? '6:45 /km' : '7:00 /km') : '7:40 /km',
           feito: false,
@@ -325,24 +409,26 @@ export function applySmartAiRequest(prev, tipo, rawText) {
 
     return {
       updatedState: { ...prev, runningPlan: newPlan },
-      resumo: `Planilha de 8 semanas recriada para ${diasEscolhidos.join(', ')}${focaPace ? ' com treinos intervalados de pace' : ''}${quer10k ? ' (progressão até 10 km)' : ''}.`
+      resumo: `Planilha de ${semanas} ${semanas === 1 ? 'semana' : 'semanas'} criada para ${diasEscolhidos.join(', ')}${focaPace ? ' com tiros de pace' : ''} (alvo ${alvoKm} km).`
     };
   }
 
   if (tipo === 'dieta') {
     const kcalMatch = txt.match(/(\d{3,4})\s*kcal/);
     const protMatch = txt.match(/(\d{2,3})\s*g\s*(de\s*)?prot/);
+    const mealsMatch = txt.match(/([3-6])\s*refei/);
     const secar = txt.includes('secar') || txt.includes('emagrecer') || txt.includes('déficit') || txt.includes('deficit') || txt.includes('cutting');
     const ganhar = txt.includes('ganhar') || txt.includes('massa') || txt.includes('hipertrofia') || txt.includes('bulking');
     const semLactose = txt.includes('lactose') || txt.includes('leite');
     const lowCarb = txt.includes('low carb') || txt.includes('pouco carbo');
-    const semCarneVermelha = txt.includes('sem carne vermelha') || txt.includes('frango') || txt.includes('peixe');
+    const vegetariano = txt.includes('vegetariano') || txt.includes('sem carne');
+    const semCarneVermelha = !vegetariano && (txt.includes('sem carne vermelha') || txt.includes('frango') || txt.includes('peixe'));
 
     const novaMetaKcal = kcalMatch ? Number(kcalMatch[1]) : secar ? 1850 : ganhar ? 2600 : 2100;
     const novaMetaProt = protMatch ? Number(protMatch[1]) : ganhar ? 170 : 150;
     const fator = novaMetaKcal / 2100;
 
-    const newMeals = [
+    const baseMeals = [
       {
         id: 'm1', nome: 'Café da Manhã', horario: '07:30',
         alimentos: [
@@ -354,7 +440,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       {
         id: 'm2', nome: 'Almoço', horario: '12:30',
         alimentos: [
-          { id: uid('al'), nome: `${Math.round(160 * fator)} g peito de frango ou tilápia grelhada`, kcal: Math.round(250 * fator), p: Math.round(42 * fator), c: 0, g: 5, categoria: 'proteina' },
+          { id: uid('al'), nome: vegetariano ? `${Math.round(160 * fator)} g tofu firme grelhado` : `${Math.round(160 * fator)} g peito de frango ou tilápia grelhada`, kcal: Math.round(250 * fator), p: Math.round(42 * fator), c: 0, g: 5, categoria: 'proteina' },
           { id: uid('al'), nome: lowCarb ? 'Legumes assados no azeite (200 g)' : `${Math.round(160 * fator)} g arroz integral ou mandioca`, kcal: Math.round((lowCarb ? 140 : 210) * fator), p: 4, c: lowCarb ? 16 : Math.round(44 * fator), g: lowCarb ? 8 : 1, categoria: 'carbo' },
           { id: uid('al'), nome: '100 g feijão + salada verde com azeite', kcal: 165, p: 4, c: 16, g: 10, categoria: 'gordura' }
         ]
@@ -362,7 +448,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       {
         id: 'm3', nome: 'Lanche da Tarde', horario: '16:30',
         alimentos: [
-          { id: uid('al'), nome: semLactose ? '1 scoop proteína vegetal / isolada' : '1 scoop whey protein', kcal: 120, p: 24, c: 3, g: 1, categoria: 'proteina' },
+          { id: uid('al'), nome: semLactose || vegetariano ? '1 scoop proteína vegetal / isolada' : '1 scoop whey protein', kcal: 120, p: 24, c: 3, g: 1, categoria: 'proteina' },
           { id: uid('al'), nome: lowCarb ? '20 g castanhas / nozes' : '1 banana prata', kcal: lowCarb ? 130 : 95, p: lowCarb ? 3 : 1, c: lowCarb ? 3 : 24, g: lowCarb ? 13 : 0, categoria: lowCarb ? 'gordura' : 'fruta' },
           { id: uid('al'), nome: lowCarb ? '100 g morango' : '40 g aveia em flocos', kcal: lowCarb ? 50 : Math.round(150 * fator), p: lowCarb ? 1 : 5, c: lowCarb ? 12 : Math.round(27 * fator), g: lowCarb ? 0 : 3, categoria: 'carbo' }
         ]
@@ -370,12 +456,33 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       {
         id: 'm4', nome: 'Jantar', horario: '20:30',
         alimentos: [
-          { id: uid('al'), nome: semCarneVermelha ? '160 g tilápia grelhada' : `${Math.round(150 * fator)} g patinho moído ou omelete`, kcal: Math.round((semCarneVermelha ? 210 : 280) * fator), p: Math.round(35 * fator), c: 0, g: semCarneVermelha ? 4 : 14, categoria: 'proteina' },
+          { id: uid('al'), nome: vegetariano ? 'Omelete de 3 ovos + 60 g grão-de-bico' : semCarneVermelha ? '160 g tilápia grelhada' : `${Math.round(150 * fator)} g patinho moído ou omelete`, kcal: Math.round((semCarneVermelha ? 210 : 280) * fator), p: Math.round(35 * fator), c: 0, g: semCarneVermelha ? 4 : 14, categoria: 'proteina' },
           { id: uid('al'), nome: lowCarb ? 'Mix de abobrinha e brócolis (200 g)' : `${Math.round(180 * fator)} g batata-doce cozida`, kcal: Math.round((lowCarb ? 75 : 160) * fator), p: 3, c: lowCarb ? 14 : Math.round(36 * fator), g: 0, categoria: 'carbo' },
           { id: uid('al'), nome: 'Salada verde + 1 col. azeite', kcal: 110, p: 1, c: 6, g: 9, categoria: 'vegetal' }
         ]
       }
-    ].map((m) => ({
+    ];
+
+    const qtdRefeicoes = mealsMatch ? clamp(Number(mealsMatch[1]), 3, 6) : 4;
+    let mealsList = baseMeals.slice(0, Math.min(4, qtdRefeicoes));
+    if (qtdRefeicoes >= 5) {
+      mealsList.push({
+        id: 'm5', nome: 'Ceia', horario: '22:00',
+        alimentos: [
+          { id: uid('al'), nome: semLactose ? '20 g castanhas + chá' : '150 g iogurte natural sem açúcar', kcal: 120, p: semLactose ? 3 : 8, c: 7, g: 7, categoria: 'proteina' }
+        ]
+      });
+    }
+    if (qtdRefeicoes === 6) {
+      mealsList.splice(1, 0, {
+        id: 'm1b', nome: 'Colação', horario: '10:00',
+        alimentos: [
+          { id: uid('al'), nome: '1 fruta média + 15 g castanhas', kcal: 150, p: 3, c: 18, g: 8, categoria: 'fruta' }
+        ]
+      });
+    }
+
+    const newMeals = mealsList.map((m) => ({
       ...m,
       feita: false,
       kcal: m.alimentos.reduce((acc, it) => acc + Number(it.kcal || 0), 0),
@@ -385,6 +492,8 @@ export function applySmartAiRequest(prev, tipo, rawText) {
     const tags = [
       `${novaMetaKcal} kcal`,
       `${novaMetaProt} g proteína`,
+      `${newMeals.length} refeições`,
+      vegetariano && 'vegetariano',
       semLactose && 'sem lactose',
       lowCarb && 'low carb',
       semCarneVermelha && 'sem carne vermelha'
