@@ -24,129 +24,28 @@ import {
 } from 'lucide-react';
 
 // ============================================================
-// DADOS INICIAIS (MODO COMPARTILHÁVEL — SEM DADOS PESSOAIS)
+// DADOS INICIAIS (100% ZERADOS — MODO COMPARTILHÁVEL)
 // ============================================================
 const INITIAL_WORKOUTS = {
-  A: {
-    titulo: 'Ficha A — Peito, Ombros e Tríceps',
-    exercicios: [
-      { id: 'a1', nome: 'Supino reto com barra', series: '4x8-10', descanso: '75s', musculo: 'Peitoral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/28/supino-reto-com-barra/' },
-      { id: 'a2', nome: 'Supino inclinado com halteres', series: '3x10-12', descanso: '60s', musculo: 'Peitoral superior', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/12/supino-inclinado-com-halteres/' },
-      { id: 'a3', nome: 'Desenvolvimento com halteres', series: '3x10', descanso: '60s', musculo: 'Ombros', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/03/desenvolvimento-com-halteres/' },
-      { id: 'a4', nome: 'Elevação lateral com halteres', series: '3x12-15', descanso: '45s', musculo: 'Deltoide lateral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' },
-      { id: 'a5', nome: 'Tríceps pulley com corda', series: '3x12', descanso: '45s', musculo: 'Tríceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/14/triceps-pulley/' }
-    ]
-  },
-  B: {
-    titulo: 'Ficha B — Costas e Bíceps',
-    exercicios: [
-      { id: 'b1', nome: 'Puxada frontal na polia', series: '4x10-12', descanso: '75s', musculo: 'Dorsais', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/10/puxada-frontal/' },
-      { id: 'b2', nome: 'Remada curvada com barra', series: '3x10', descanso: '75s', musculo: 'Costas médias', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/19/remada-curvada/' },
-      { id: 'b3', nome: 'Crucifixo inverso na máquina', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/07/02/crucifixo-inverso/' },
-      { id: 'b4', nome: 'Rosca direta com barra', series: '3x10-12', descanso: '60s', musculo: 'Bíceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/17/rosca-direta/' },
-      { id: 'b5', nome: 'Rosca martelo com halteres', series: '3x12', descanso: '45s', musculo: 'Braquial / Antebraço', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/07/rosca-martelo/' }
-    ]
-  },
-  C: {
-    titulo: 'Ficha C — Pernas e Panturrilha',
-    exercicios: [
-      { id: 'c1', nome: 'Agachamento livre', series: '4x8-10', descanso: '90s', musculo: 'Quadríceps / Glúteos', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/21/agachamento-livre/' },
-      { id: 'c2', nome: 'Cadeira extensora', series: '3x12', descanso: '60s', musculo: 'Quadríceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/24/cadeira-extensora/' },
-      { id: 'c3', nome: 'Stiff com barra', series: '3x10-12', descanso: '75s', musculo: 'Glúteos / Posterior', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/26/stiff/' },
-      { id: 'c4', nome: 'Mesa flexora', series: '3x12', descanso: '60s', musculo: 'Posterior de coxa', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/31/mesa-flexora/' },
-      { id: 'c5', nome: 'Panturrilha em pé', series: '4x15', descanso: '45s', musculo: 'Panturrilha', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/21/panturrilha-em-pe/' }
-    ]
-  }
+  A: { titulo: 'Ficha A', exercicios: [] },
+  B: { titulo: 'Ficha B', exercicios: [] },
+  C: { titulo: 'Ficha C', exercicios: [] }
 };
 
 const INITIAL_WEEK_SCHEDULE = [
-  { dia: 'Segunda', treino: 'Musculação', foco: 'Pernas e Panturrilha', ficha: 'C', cardio: 'Sem corrida' },
-  { dia: 'Terça', treino: 'Musculação', foco: 'Peito, Ombros e Tríceps', ficha: 'A', cardio: 'Corrida leve (3 km)' },
-  { dia: 'Quarta', treino: 'Musculação', foco: 'Costas e Bíceps', ficha: 'B', cardio: 'Mobilidade / Core' },
-  { dia: 'Quinta', treino: 'Musculação', foco: 'Pernas e Panturrilha', ficha: 'C', cardio: 'Sem corrida' },
-  { dia: 'Sexta', treino: 'Musculação', foco: 'Peito, Ombros e Tríceps', ficha: 'A', cardio: 'Corrida intervalada (4 km)' },
-  { dia: 'Sábado', treino: 'Cardio Livre', foco: 'Resistência', ficha: '-', cardio: 'Atividade aeróbica opcional' },
-  { dia: 'Domingo', treino: 'Descanso', foco: 'Recuperação ativa', ficha: '-', cardio: 'Caminhada leve opcional' }
+  { dia: 'Segunda', treino: '', foco: '', ficha: '-', cardio: '' },
+  { dia: 'Terça', treino: '', foco: '', ficha: '-', cardio: '' },
+  { dia: 'Quarta', treino: '', foco: '', ficha: '-', cardio: '' },
+  { dia: 'Quinta', treino: '', foco: '', ficha: '-', cardio: '' },
+  { dia: 'Sexta', treino: '', foco: '', ficha: '-', cardio: '' },
+  { dia: 'Sábado', treino: '', foco: '', ficha: '-', cardio: '' },
+  { dia: 'Domingo', treino: '', foco: '', ficha: '-', cardio: '' }
 ];
 
-const INITIAL_RUNNING_PLAN = Array.from({ length: 8 }, (_, idx) => {
-  const s = idx + 1;
-  return [
-    { id: `r-${s}-1`, semana: s, dia: 'Terça', tipo: 'Leve / Conversado', distancia: Number((2.5 + s * 0.25).toFixed(1)), metaPace: '7:45 /km', feito: false, tempoReal: '', paceReal: '' },
-    { id: `r-${s}-2`, semana: s, dia: 'Quinta', tipo: 'Ritmo / Progressivo', distancia: Number((3.0 + s * 0.2).toFixed(1)), metaPace: '7:10 /km', feito: false, tempoReal: '', paceReal: '' },
-    { id: `r-${s}-3`, semana: s, dia: 'Sexta', tipo: 'Longo / Simulado 5 km', distancia: Number(Math.min(5.0, 3.0 + s * 0.3).toFixed(1)), metaPace: '7:00 /km', feito: false, tempoReal: '', paceReal: '' }
-  ];
-}).flat();
-
-const INITIAL_MEALS = [
-  {
-    id: 'm1',
-    nome: 'Café da Manhã',
-    horario: '07:30',
-    kcal: 490,
-    proteina: 34,
-    feita: false,
-    alimentos: [
-      { id: 'al1', nome: '3 ovos mexidos', kcal: 215, p: 19, c: 2, g: 15, categoria: 'proteina' },
-      { id: 'al2', nome: '2 fatias de pão integral', kcal: 140, p: 6, c: 24, g: 2, categoria: 'carbo' },
-      { id: 'al3', nome: '1 banana prata', kcal: 95, p: 1, c: 24, g: 0, categoria: 'fruta' },
-      { id: 'al4', nome: 'Café sem açúcar + 50 ml leite', kcal: 40, p: 8, c: 3, g: 1, categoria: 'proteina' }
-    ]
-  },
-  {
-    id: 'm2',
-    nome: 'Almoço',
-    horario: '12:30',
-    kcal: 680,
-    proteina: 50,
-    feita: false,
-    alimentos: [
-      { id: 'al5', nome: '160 g peito de frango grelhado', kcal: 265, p: 42, c: 0, g: 6, categoria: 'proteina' },
-      { id: 'al6', nome: '150 g arroz branco cozido', kcal: 195, p: 4, c: 42, g: 0, categoria: 'carbo' },
-      { id: 'al7', nome: '100 g feijão carioca', kcal: 80, p: 4, c: 14, g: 1, categoria: 'carbo' },
-      { id: 'al8', nome: 'Salada verde + 1 col. azeite', kcal: 140, p: 0, c: 4, g: 13, categoria: 'gordura' }
-    ]
-  },
-  {
-    id: 'm3',
-    nome: 'Lanche da Tarde',
-    horario: '16:30',
-    kcal: 420,
-    proteina: 32,
-    feita: false,
-    alimentos: [
-      { id: 'al9', nome: '1 scoop whey protein', kcal: 120, p: 24, c: 3, g: 1, categoria: 'proteina' },
-      { id: 'al10', nome: '170 g iogurte natural desnatado', kcal: 100, p: 6, c: 10, g: 2, categoria: 'proteina' },
-      { id: 'al11', nome: '40 g aveia em flocos', kcal: 150, p: 2, c: 27, g: 3, categoria: 'carbo' },
-      { id: 'al12', nome: '100 g morango', kcal: 50, p: 0, c: 12, g: 0, categoria: 'fruta' }
-    ]
-  },
-  {
-    id: 'm4',
-    nome: 'Jantar',
-    horario: '20:30',
-    kcal: 560,
-    proteina: 34,
-    feita: false,
-    alimentos: [
-      { id: 'al13', nome: '150 g patinho moído', kcal: 290, p: 30, c: 0, g: 18, categoria: 'proteina' },
-      { id: 'al14', nome: '180 g batata-doce cozida', kcal: 160, p: 3, c: 37, g: 0, categoria: 'carbo' },
-      { id: 'al15', nome: 'Legumes refogados (brócolis/cenoura)', kcal: 110, p: 1, c: 14, g: 5, categoria: 'vegetal' }
-    ]
-  }
-];
-
-const INITIAL_SHOPPING_LIST = [
-  { id: 's1', nome: 'Peito de frango (2 kg)', categoria: 'Proteínas', comprado: false },
-  { id: 's2', nome: 'Patinho moído (1 kg)', categoria: 'Proteínas', comprado: false },
-  { id: 's3', nome: 'Ovos (30 un.)', categoria: 'Proteínas', comprado: false },
-  { id: 's4', nome: 'Arroz branco (2 kg)', categoria: 'Carboidratos', comprado: false },
-  { id: 's5', nome: 'Batata-doce (1,5 kg)', categoria: 'Carboidratos', comprado: false },
-  { id: 's6', nome: 'Aveia em flocos (500 g)', categoria: 'Carboidratos', comprado: false },
-  { id: 's7', nome: 'Banana prata (1 dúzia)', categoria: 'Hortifruti', comprado: false },
-  { id: 's8', nome: 'Brócolis e alface', categoria: 'Hortifruti', comprado: false },
-  { id: 's9', nome: 'Azeite de oliva extra virgem', categoria: 'Gorduras', comprado: false }
-];
+const INITIAL_RUNNING_PLAN = [];
+const INITIAL_MEALS = [];
+const INITIAL_SHOPPING_LIST = [];
+const INITIAL_ABS_MOBILITY = [];
 
 const INITIAL_BODY_PROFILE = {
   sexo: 'M',
@@ -157,18 +56,6 @@ const INITIAL_BODY_PROFILE = {
 };
 
 const INITIAL_BODY_LOGS = [];
-
-const INITIAL_ABS_MOBILITY = [
-  {
-    id: 'abs1',
-    titulo: 'Core & Estabilidade (3x na semana)',
-    itens: [
-      { id: 'ab1', nome: 'Prancha frontal — 3x 45s', feito: false },
-      { id: 'ab2', nome: 'Abdominal infra — 3x 15 reps', feito: false },
-      { id: 'ab3', nome: 'Mobilidade de quadril — 5 min', feito: false }
-    ]
-  }
-];
 
 // Gerador inteligente local para aplicar alterações de IA de verdade no app
 function applySmartAiRequest(prev, tipo, rawText) {
@@ -412,7 +299,7 @@ function applySmartAiRequest(prev, tipo, rawText) {
 
     const newPlan = Array.from({ length: 8 }, (_, idx) => {
       const s = idx + 1;
-      const itensSemana = diasEscolhidos.map((dia, di) => {
+      return diasEscolhidos.map((dia, di) => {
         const isLongo = di === diasEscolhidos.length - 1;
         const isTiro = !isLongo && di === 1 && focaPace;
         const distBase = quer10k ? 4.0 + s * 0.7 : quer5k ? 2.5 + s * 0.3 : 2.5 + s * 0.25;
@@ -429,7 +316,6 @@ function applySmartAiRequest(prev, tipo, rawText) {
           paceReal: ''
         };
       });
-      return itensSemana;
     }).flat();
 
     return {
@@ -572,13 +458,12 @@ const PACE_TABLE = [
   { rit: 'Forte / Limiar', pace: '6:15 – 6:40 /km', vel: '9,0 – 9,6 km/h' }
 ];
 
-// Fórmula da Marinha dos EUA para estimativa de BF%
 function calcNavyBf(profile, log) {
   if (!log) return null;
   if (log.bfManual !== '' && log.bfManual != null && !isNaN(Number(log.bfManual))) {
     return Number(log.bfManual).toFixed(1);
   }
-  const h = Number(profile?.alturaCm || 175);
+  const h = Number(profile?.alturaCm || 0);
   const waist = Number(log.cintura);
   const neck = Number(log.pescoco);
   const hip = Number(log.quadril);
@@ -606,11 +491,9 @@ export default function App() {
   const [stravaMsg, setStravaMsg] = useState('');
   const [demoExercise, setDemoExercise] = useState(null);
 
-  // Cronômetro de descanso
   const [restSeconds, setRestSeconds] = useState(0);
   const [restRunning, setRestRunning] = useState(false);
 
-  // Modais de IA
   const [swapModal, setSwapModal] = useState(null);
   const [swapCustomQuery, setSwapCustomQuery] = useState('');
   const [exerciseSwapModal, setExerciseSwapModal] = useState(null);
@@ -619,11 +502,9 @@ export default function App() {
   const [aiRequestText, setAiRequestText] = useState('');
   const [aiRequestSent, setAiRequestSent] = useState(false);
 
-  // Adicionar alimento rápido
   const [addFoodMealId, setAddFoodMealId] = useState(null);
   const [newFoodForm, setNewFoodForm] = useState({ nome: '', kcal: '', p: '', c: '', g: '', categoria: 'carbo' });
 
-  // Formulário corporal
   const [bodyForm, setBodyForm] = useState({
     id: null,
     data: new Date().toISOString().split('T')[0],
@@ -639,7 +520,7 @@ export default function App() {
 
   const [state, setState] = useState(() => {
     try {
-      const saved = localStorage.getItem('fitcontrol_state_public_v1');
+      const saved = localStorage.getItem('fitcontrol_state_empty_v1');
       if (saved) return JSON.parse(saved);
     } catch (err) {
       // ignora erro de leitura
@@ -652,7 +533,7 @@ export default function App() {
       shoppingList: INITIAL_SHOPPING_LIST,
       weekSchedule: INITIAL_WEEK_SCHEDULE,
       absMobility: INITIAL_ABS_MOBILITY,
-      dietTargets: { kcal: 2150, proteina: 150 },
+      dietTargets: { kcal: 0, proteina: 0 },
       bodyProfile: INITIAL_BODY_PROFILE,
       bodyLogs: INITIAL_BODY_LOGS,
       bodyPhotos: [],
@@ -661,16 +542,14 @@ export default function App() {
     };
   });
 
-  // Salvar automaticamente
   useEffect(() => {
     try {
-      localStorage.setItem('fitcontrol_state_public_v1', JSON.stringify(state));
+      localStorage.setItem('fitcontrol_state_empty_v1', JSON.stringify(state));
     } catch (err) {
       // ignora erro de armazenamento
     }
   }, [state]);
 
-  // Reset automático diário à meia-noite (mantendo cargas e histórico)
   useEffect(() => {
     const today = new Date().toISOString().split('T')[0];
     if (state.lastResetDate && state.lastResetDate !== today) {
@@ -693,7 +572,6 @@ export default function App() {
     }
   }, [state.lastResetDate]);
 
-  // Efeito do cronômetro de descanso
   useEffect(() => {
     if (!restRunning) return undefined;
     if (restSeconds <= 0) {
@@ -712,7 +590,6 @@ export default function App() {
     setRestRunning(true);
   };
 
-  // Ações de água e dia
   const addWater = (delta) => {
     setState((prev) => ({ ...prev, waterMl: Math.max(0, prev.waterMl + delta) }));
   };
@@ -735,7 +612,6 @@ export default function App() {
     }));
   };
 
-  // Backup / Restaurar JSON
   const handleExportBackup = () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -764,7 +640,6 @@ export default function App() {
     e.target.value = '';
   };
 
-  // Ações de treino
   const toggleExercise = (ficha, id) => {
     setState((prev) => ({
       ...prev,
@@ -812,7 +687,6 @@ export default function App() {
     setExerciseSwapCustom('');
   };
 
-  // Ações de corrida & Strava
   const toggleRun = (id) => {
     setState((prev) => ({
       ...prev,
@@ -844,7 +718,6 @@ export default function App() {
     e.target.value = '';
   };
 
-  // Ações de dieta
   const toggleMeal = (id) => {
     setState((prev) => ({
       ...prev,
@@ -901,7 +774,6 @@ export default function App() {
     setNewFoodForm({ nome: '', kcal: '', p: '', c: '', g: '', categoria: 'carbo' });
   };
 
-  // Lista de compras
   const toggleShoppingItem = (id) => {
     setState((prev) => ({
       ...prev,
@@ -931,7 +803,6 @@ export default function App() {
     }));
   };
 
-  // Corpo & Fotos
   const handleSaveBodyLog = (e) => {
     e.preventDefault();
     if (!bodyForm.peso) return;
@@ -987,7 +858,6 @@ export default function App() {
     setState((prev) => ({ ...prev, bodyPhotos: (prev.bodyPhotos || []).filter((p) => p.id !== id) }));
   };
 
-  // Resumos calculados
   const kcalFeita = state.meals.filter((m) => m.feita).reduce((acc, m) => acc + Number(m.kcal || 0), 0);
   const protFeita = state.meals.filter((m) => m.feita).reduce((acc, m) => acc + Number(m.proteina || 0), 0);
   const waterTarget = 3000;
@@ -1001,6 +871,11 @@ export default function App() {
   const weekKmDone = weekRuns.filter((r) => r.feito).reduce((acc, r) => acc + Number(r.distancia || 0), 0);
   const latestBody = state.bodyLogs[0] || {};
   const latestBf = calcNavyBf(state.bodyProfile, latestBody);
+
+  const kcalTarget = state.dietTargets?.kcal || 0;
+  const protTarget = state.dietTargets?.proteina || 0;
+  const kcalPct = kcalTarget > 0 ? Math.min(100, Math.round((kcalFeita / kcalTarget) * 100)) : 0;
+  const protPct = protTarget > 0 ? Math.min(100, Math.round((protFeita / protTarget) * 100)) : 0;
 
   const filteredShopping =
     shoppingCategoryFilter === 'Todos'
@@ -1017,7 +892,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 pb-24">
-      {/* Cabeçalho */}
       <header className="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur border-b border-zinc-800">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -1066,9 +940,11 @@ export default function App() {
                     Hoje • {todaySchedule.dia}
                   </span>
                   <h3 className="text-lg font-bold text-white mt-0.5">
-                    {todaySchedule.treino} — {todaySchedule.foco}
+                    {todaySchedule.treino ? `${todaySchedule.treino} — ${todaySchedule.foco}` : 'Nenhum treino definido ainda'}
                   </h3>
-                  <p className="text-xs text-emerald-400 mt-0.5">{todaySchedule.cardio}</p>
+                  <p className="text-xs text-emerald-400 mt-0.5">
+                    {todaySchedule.cardio || 'Use os botões de IA nas abas Treino, Corrida e Dieta para gerar seu plano.'}
+                  </p>
                 </div>
                 <div className="flex gap-2">
                   {todaySchedule.ficha !== '-' && (
@@ -1083,10 +959,10 @@ export default function App() {
                     </button>
                   )}
                   <button
-                    onClick={() => setActiveTab('corrida')}
-                    className="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-emerald-300 text-xs font-semibold transition-colors"
+                    onClick={() => setActiveTab('treino')}
+                    className="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-orange-300 text-xs font-semibold transition-colors"
                   >
-                    Ver Corrida
+                    Ir para Treino
                   </button>
                 </div>
               </div>
@@ -1096,31 +972,31 @@ export default function App() {
               <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
                 <p className="text-xs text-zinc-400">Calorias hoje</p>
                 <p className="text-xl font-bold text-white mt-1">
-                  {kcalFeita} <span className="text-xs font-normal text-zinc-500">/ {state.dietTargets.kcal}</span>
+                  {kcalFeita} <span className="text-xs font-normal text-zinc-500">/ {kcalTarget || '—'}</span>
                 </p>
                 <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-2 overflow-hidden">
                   <div
                     className="h-full bg-amber-500 rounded-full transition-all"
-                    style={{ width: `${Math.min(100, Math.round((kcalFeita / state.dietTargets.kcal) * 100))}%` }}
+                    style={{ width: `${kcalPct}%` }}
                   />
                 </div>
               </div>
               <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
                 <p className="text-xs text-zinc-400">Proteína</p>
                 <p className="text-xl font-bold text-emerald-400 mt-1">
-                  {protFeita}g <span className="text-xs font-normal text-zinc-500">/ {state.dietTargets.proteina}g</span>
+                  {protFeita}g <span className="text-xs font-normal text-zinc-500">/ {protTarget ? `${protTarget}g` : '—'}</span>
                 </p>
                 <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-2 overflow-hidden">
                   <div
                     className="h-full bg-emerald-500 rounded-full transition-all"
-                    style={{ width: `${Math.min(100, Math.round((protFeita / state.dietTargets.proteina) * 100))}%` }}
+                    style={{ width: `${protPct}%` }}
                   />
                 </div>
               </div>
               <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4">
-                <p className="text-xs text-zinc-400">Plano 5 km</p>
+                <p className="text-xs text-zinc-400">Plano de Corrida</p>
                 <p className="text-xl font-bold text-sky-400 mt-1">
-                  {doneRuns} <span className="text-xs font-normal text-zinc-500">/ {totalRuns}</span>
+                  {doneRuns} <span className="text-xs font-normal text-zinc-500">/ {totalRuns || '—'}</span>
                 </p>
                 <div className="w-full h-1.5 bg-zinc-800 rounded-full mt-2 overflow-hidden">
                   <div
@@ -1299,56 +1175,62 @@ export default function App() {
 
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
               <h3 className="font-bold text-white">{state.workouts[selectedWorkout].titulo}</h3>
-              <div className="space-y-2">
-                {state.workouts[selectedWorkout].exercicios.map((ex) => (
-                  <div
-                    key={ex.id}
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border ${
-                      ex.feito ? 'bg-emerald-950/20 border-emerald-500/30' : 'bg-zinc-950/60 border-zinc-800'
-                    }`}
-                  >
-                    <div className="flex items-start gap-3">
-                      <button onClick={() => toggleExercise(selectedWorkout, ex.id)} className="mt-0.5 text-orange-400">
-                        {ex.feito ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Circle className="w-5 h-5" />}
-                      </button>
-                      <div>
-                        <p className={`text-sm font-semibold ${ex.feito ? 'line-through text-zinc-500' : 'text-white'}`}>
-                          {ex.nome}
-                        </p>
-                        <p className="text-xs text-zinc-400">
-                          {ex.series} • Descanso: {ex.descanso} • {ex.musculo}
-                        </p>
+              {state.workouts[selectedWorkout].exercicios.length === 0 ? (
+                <p className="text-xs text-zinc-500 py-4 text-center">
+                  Nenhum exercício cadastrado nesta ficha. Clique em <strong className="text-orange-400">Gerar novo treino</strong> para criar suas fichas A, B e C.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {state.workouts[selectedWorkout].exercicios.map((ex) => (
+                    <div
+                      key={ex.id}
+                      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border ${
+                        ex.feito ? 'bg-emerald-950/20 border-emerald-500/30' : 'bg-zinc-950/60 border-zinc-800'
+                      }`}
+                    >
+                      <div className="flex items-start gap-3">
+                        <button onClick={() => toggleExercise(selectedWorkout, ex.id)} className="mt-0.5 text-orange-400">
+                          {ex.feito ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Circle className="w-5 h-5" />}
+                        </button>
+                        <div>
+                          <p className={`text-sm font-semibold ${ex.feito ? 'line-through text-zinc-500' : 'text-white'}`}>
+                            {ex.nome}
+                          </p>
+                          <p className="text-xs text-zinc-400">
+                            {ex.series} • Descanso: {ex.descanso} • {ex.musculo}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 pl-8 sm:pl-0">
+                        <input
+                          type="text"
+                          value={ex.carga}
+                          onChange={(e) => updateExerciseLoad(selectedWorkout, ex.id, e.target.value)}
+                          placeholder="kg"
+                          className="w-16 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1 text-xs text-white text-center focus:outline-none focus:border-orange-500"
+                        />
+                        <button
+                          onClick={() => {
+                            setExerciseSwapModal({ ficha: selectedWorkout, ex });
+                            setExerciseSwapCustom('');
+                          }}
+                          title="Trocar exercício com IA"
+                          aria-label="Trocar exercício com IA"
+                          className="flex items-center justify-center p-1.5 rounded-lg bg-zinc-800 hover:bg-orange-500/20 hover:border-orange-500/40 border border-zinc-700 text-orange-300 transition-colors"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => setDemoExercise(ex)}
+                          className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200"
+                        >
+                          <PlayCircle className="w-3.5 h-3.5 text-orange-400" /> Ver
+                        </button>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 pl-8 sm:pl-0">
-                      <input
-                        type="text"
-                        value={ex.carga}
-                        onChange={(e) => updateExerciseLoad(selectedWorkout, ex.id, e.target.value)}
-                        placeholder="kg"
-                        className="w-16 bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1 text-xs text-white text-center focus:outline-none focus:border-orange-500"
-                      />
-                      <button
-                        onClick={() => {
-                          setExerciseSwapModal({ ficha: selectedWorkout, ex });
-                          setExerciseSwapCustom('');
-                        }}
-                        title="Trocar exercício com IA"
-                        aria-label="Trocar exercício com IA"
-                        className="flex items-center justify-center p-1.5 rounded-lg bg-zinc-800 hover:bg-orange-500/20 hover:border-orange-500/40 border border-zinc-700 text-orange-300 transition-colors"
-                      >
-                        <Sparkles className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => setDemoExercise(ex)}
-                        className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-200"
-                      >
-                        <PlayCircle className="w-3.5 h-3.5 text-orange-400" /> Ver
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -1358,8 +1240,8 @@ export default function App() {
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-2xl font-bold text-white">Plano de Corrida (5 km)</h2>
-                <p className="text-sm text-zinc-400">Evolução em 8 semanas para correr 5 km abaixo de 35 minutos.</p>
+                <h2 className="text-2xl font-bold text-white">Plano de Corrida</h2>
+                <p className="text-sm text-zinc-400">Evolução semanal para 5 km ou 10 km.</p>
               </div>
               <button
                 onClick={() => {
@@ -1453,46 +1335,54 @@ export default function App() {
               </div>
             </div>
 
-            <div className="space-y-2">
-              {weekRuns.map((run) => (
-                <div
-                  key={run.id}
-                  className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border ${
-                    run.feito ? 'bg-emerald-950/20 border-emerald-500/30' : 'bg-zinc-900 border-zinc-800'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <button onClick={() => toggleRun(run.id)} className="mt-0.5">
-                      {run.feito ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Circle className="w-5 h-5 text-zinc-500" />}
-                    </button>
-                    <div>
-                      <p className="text-sm font-bold text-white">
-                        {run.dia} — {run.tipo}
-                      </p>
-                      <p className="text-xs text-zinc-400">
-                        Meta: {run.distancia} km • Pace alvo: {run.metaPace}
-                      </p>
+            {weekRuns.length === 0 ? (
+              <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center">
+                <p className="text-xs text-zinc-500">
+                  Nenhuma corrida planejada ainda. Clique em <strong className="text-orange-400">Gerar novo treino</strong> para montar sua planilha de 8 semanas.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                {weekRuns.map((run) => (
+                  <div
+                    key={run.id}
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border ${
+                      run.feito ? 'bg-emerald-950/20 border-emerald-500/30' : 'bg-zinc-900 border-zinc-800'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <button onClick={() => toggleRun(run.id)} className="mt-0.5">
+                        {run.feito ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Circle className="w-5 h-5 text-zinc-500" />}
+                      </button>
+                      <div>
+                        <p className="text-sm font-bold text-white">
+                          {run.dia} — {run.tipo}
+                        </p>
+                        <p className="text-xs text-zinc-400">
+                          Meta: {run.distancia} km • Pace alvo: {run.metaPace}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 pl-8 sm:pl-0">
+                      <input
+                        type="text"
+                        value={run.tempoReal}
+                        onChange={(e) => updateRunField(run.id, 'tempoReal', e.target.value)}
+                        placeholder="Tempo (ex: 34:50)"
+                        className="w-32 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                      />
+                      <input
+                        type="text"
+                        value={run.paceReal}
+                        onChange={(e) => updateRunField(run.id, 'paceReal', e.target.value)}
+                        placeholder="Pace"
+                        className="w-20 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                      />
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 pl-8 sm:pl-0">
-                    <input
-                      type="text"
-                      value={run.tempoReal}
-                      onChange={(e) => updateRunField(run.id, 'tempoReal', e.target.value)}
-                      placeholder="Tempo (ex: 34:50)"
-                      className="w-32 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
-                    />
-                    <input
-                      type="text"
-                      value={run.paceReal}
-                      onChange={(e) => updateRunField(run.id, 'paceReal', e.target.value)}
-                      placeholder="Pace"
-                      className="w-20 bg-zinc-950 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -1503,7 +1393,9 @@ export default function App() {
               <div>
                 <h2 className="text-2xl font-bold text-white">Dieta & Compras</h2>
                 <p className="text-sm text-zinc-400">
-                  Meta: {state.dietTargets.kcal} kcal • {state.dietTargets.proteina} g de proteína/dia.
+                  {kcalTarget > 0
+                    ? `Meta: ${kcalTarget} kcal • ${protTarget} g de proteína/dia.`
+                    : 'Nenhuma meta definida ainda.'}
                 </p>
               </div>
               <button
@@ -1543,130 +1435,138 @@ export default function App() {
             </div>
 
             {dietSubTab === 'refeicoes' && (
-              <div className="space-y-3">
-                {state.meals.map((m) => (
-                  <div
-                    key={m.id}
-                    className={`bg-zinc-900 border rounded-2xl p-4 space-y-3 ${
-                      m.feita ? 'border-emerald-500/40' : 'border-zinc-800'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-3">
-                        <button onClick={() => toggleMeal(m.id)}>
-                          {m.feita ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Circle className="w-5 h-5 text-zinc-500" />}
-                        </button>
-                        <div>
-                          <h3 className="font-bold text-white text-sm">
-                            {m.nome} <span className="text-xs font-normal text-zinc-400">• {m.horario}</span>
-                          </h3>
-                          <p className="text-xs text-amber-400 font-semibold">
-                            {m.kcal} kcal • {m.proteina}g proteína
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5 pl-8">
-                      {(m.alimentos || []).map((al) => (
-                        <div
-                          key={al.id}
-                          className="flex items-center justify-between gap-2 bg-zinc-950/60 border border-zinc-800 rounded-xl px-3 py-2"
-                        >
+              state.meals.length === 0 ? (
+                <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center">
+                  <p className="text-xs text-zinc-500">
+                    Nenhuma refeição cadastrada. Clique em <strong className="text-orange-400">Gerar nova dieta</strong> para criar seu cardápio diário.
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {state.meals.map((m) => (
+                    <div
+                      key={m.id}
+                      className={`bg-zinc-900 border rounded-2xl p-4 space-y-3 ${
+                        m.feita ? 'border-emerald-500/40' : 'border-zinc-800'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <button onClick={() => toggleMeal(m.id)}>
+                            {m.feita ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <Circle className="w-5 h-5 text-zinc-500" />}
+                          </button>
                           <div>
-                            <p className="text-xs font-semibold text-zinc-100">{al.nome}</p>
-                            <p className="text-[11px] text-zinc-400">
-                              {al.kcal} kcal • P: {al.p}g • C: {al.c}g • G: {al.g}g
+                            <h3 className="font-bold text-white text-sm">
+                              {m.nome} <span className="text-xs font-normal text-zinc-400">• {m.horario}</span>
+                            </h3>
+                            <p className="text-xs text-amber-400 font-semibold">
+                              {m.kcal} kcal • {m.proteina}g proteína
                             </p>
                           </div>
-                          <button
-                            onClick={() => {
-                              setSwapModal({ mealId: m.id, mealName: m.nome, food: al });
-                              setSwapCustomQuery('');
-                            }}
-                            title="Trocar com IA"
-                            aria-label="Trocar com IA"
-                            className="flex items-center justify-center p-2 rounded-lg bg-zinc-800 hover:bg-orange-500/20 hover:border-orange-500/40 border border-zinc-700 text-orange-300 transition-colors shrink-0"
-                          >
-                            <Sparkles className="w-3.5 h-3.5" />
-                          </button>
                         </div>
-                      ))}
-                    </div>
+                      </div>
 
-                    <div className="pl-8 pt-1">
-                      {addFoodMealId === m.id ? (
-                        <form
-                          onSubmit={(e) => handleAddFoodToMeal(e, m.id)}
-                          className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-3 space-y-2"
-                        >
-                          <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
-                            <input
-                              type="text"
-                              required
-                              placeholder="Alimento (ex: 1 maçã)"
-                              value={newFoodForm.nome}
-                              onChange={(e) => setNewFoodForm((p) => ({ ...p, nome: e.target.value }))}
-                              className="col-span-2 bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
-                            />
-                            <input
-                              type="number"
-                              placeholder="kcal"
-                              value={newFoodForm.kcal}
-                              onChange={(e) => setNewFoodForm((p) => ({ ...p, kcal: e.target.value }))}
-                              className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
-                            />
-                            <input
-                              type="number"
-                              placeholder="P (g)"
-                              value={newFoodForm.p}
-                              onChange={(e) => setNewFoodForm((p) => ({ ...p, p: e.target.value }))}
-                              className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
-                            />
-                            <input
-                              type="number"
-                              placeholder="C (g)"
-                              value={newFoodForm.c}
-                              onChange={(e) => setNewFoodForm((p) => ({ ...p, c: e.target.value }))}
-                              className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
-                            />
-                            <input
-                              type="number"
-                              placeholder="G (g)"
-                              value={newFoodForm.g}
-                              onChange={(e) => setNewFoodForm((p) => ({ ...p, g: e.target.value }))}
-                              className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
-                            />
-                          </div>
-                          <div className="flex justify-end gap-2">
+                      <div className="space-y-1.5 pl-8">
+                        {(m.alimentos || []).map((al) => (
+                          <div
+                            key={al.id}
+                            className="flex items-center justify-between gap-2 bg-zinc-950/60 border border-zinc-800 rounded-xl px-3 py-2"
+                          >
+                            <div>
+                              <p className="text-xs font-semibold text-zinc-100">{al.nome}</p>
+                              <p className="text-[11px] text-zinc-400">
+                                {al.kcal} kcal • P: {al.p}g • C: {al.c}g • G: {al.g}g
+                              </p>
+                            </div>
                             <button
-                              type="button"
-                              onClick={() => setAddFoodMealId(null)}
-                              className="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-xs"
+                              onClick={() => {
+                                setSwapModal({ mealId: m.id, mealName: m.nome, food: al });
+                                setSwapCustomQuery('');
+                              }}
+                              title="Trocar com IA"
+                              aria-label="Trocar com IA"
+                              className="flex items-center justify-center p-2 rounded-lg bg-zinc-800 hover:bg-orange-500/20 hover:border-orange-500/40 border border-zinc-700 text-orange-300 transition-colors shrink-0"
                             >
-                              Cancelar
-                            </button>
-                            <button
-                              type="submit"
-                              className="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-white text-xs font-semibold"
-                            >
-                              Salvar alimento
+                              <Sparkles className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                        </form>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setAddFoodMealId(m.id)}
-                          className="flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:text-amber-300"
-                        >
-                          <Plus className="w-3.5 h-3.5" /> Adicionar alimento
-                        </button>
-                      )}
+                        ))}
+                      </div>
+
+                      <div className="pl-8 pt-1">
+                        {addFoodMealId === m.id ? (
+                          <form
+                            onSubmit={(e) => handleAddFoodToMeal(e, m.id)}
+                            className="bg-zinc-950/70 border border-zinc-800 rounded-xl p-3 space-y-2"
+                          >
+                            <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+                              <input
+                                type="text"
+                                required
+                                placeholder="Alimento (ex: 1 maçã)"
+                                value={newFoodForm.nome}
+                                onChange={(e) => setNewFoodForm((p) => ({ ...p, nome: e.target.value }))}
+                                className="col-span-2 bg-zinc-900 border border-zinc-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                              />
+                              <input
+                                type="number"
+                                placeholder="kcal"
+                                value={newFoodForm.kcal}
+                                onChange={(e) => setNewFoodForm((p) => ({ ...p, kcal: e.target.value }))}
+                                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                              />
+                              <input
+                                type="number"
+                                placeholder="P (g)"
+                                value={newFoodForm.p}
+                                onChange={(e) => setNewFoodForm((p) => ({ ...p, p: e.target.value }))}
+                                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                              />
+                              <input
+                                type="number"
+                                placeholder="C (g)"
+                                value={newFoodForm.c}
+                                onChange={(e) => setNewFoodForm((p) => ({ ...p, c: e.target.value }))}
+                                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                              />
+                              <input
+                                type="number"
+                                placeholder="G (g)"
+                                value={newFoodForm.g}
+                                onChange={(e) => setNewFoodForm((p) => ({ ...p, g: e.target.value }))}
+                                className="bg-zinc-900 border border-zinc-800 rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                              />
+                            </div>
+                            <div className="flex justify-end gap-2">
+                              <button
+                                type="button"
+                                onClick={() => setAddFoodMealId(null)}
+                                className="px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-xs"
+                              >
+                                Cancelar
+                              </button>
+                              <button
+                                type="submit"
+                                className="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-white text-xs font-semibold"
+                              >
+                                Salvar alimento
+                              </button>
+                            </div>
+                          </form>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setAddFoodMealId(m.id)}
+                            className="flex items-center gap-1 text-[11px] font-semibold text-amber-400 hover:text-amber-300"
+                          >
+                            <Plus className="w-3.5 h-3.5" /> Adicionar alimento
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )
             )}
 
             {dietSubTab === 'compras' && (
@@ -1725,27 +1625,31 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="space-y-1.5">
-                  {filteredShopping.map((it) => (
-                    <div
-                      key={it.id}
-                      onClick={() => toggleShoppingItem(it.id)}
-                      className="cursor-pointer flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        {it.comprado ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        ) : (
-                          <Circle className="w-4 h-4 text-zinc-500" />
-                        )}
-                        <span className={`text-xs font-semibold ${it.comprado ? 'line-through text-zinc-500' : 'text-white'}`}>
-                          {it.nome}
-                        </span>
+                {filteredShopping.length === 0 ? (
+                  <p className="text-xs text-zinc-500 text-center py-4">Nenhum item na lista de compras ainda.</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    {filteredShopping.map((it) => (
+                      <div
+                        key={it.id}
+                        onClick={() => toggleShoppingItem(it.id)}
+                        className="cursor-pointer flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-3.5 py-2.5"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          {it.comprado ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                          ) : (
+                            <Circle className="w-4 h-4 text-zinc-500" />
+                          )}
+                          <span className={`text-xs font-semibold ${it.comprado ? 'line-through text-zinc-500' : 'text-white'}`}>
+                            {it.nome}
+                          </span>
+                        </div>
+                        <span className="text-[11px] text-zinc-400">{it.categoria}</span>
                       </div>
-                      <span className="text-[11px] text-zinc-400">{it.categoria}</span>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -1759,7 +1663,6 @@ export default function App() {
               <p className="text-sm text-zinc-400">Peso, estimativa de BF%, gráfico de evolução e fotos.</p>
             </div>
 
-            {/* Novo / Editar Registro Corporal */}
             <form onSubmit={handleSaveBodyLog} className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
               <h3 className="font-bold text-white text-sm">
                 {bodyForm.id ? 'Editar Registro Corporal' : 'Novo Registro Corporal'}
@@ -1842,7 +1745,6 @@ export default function App() {
               </div>
             </form>
 
-            {/* Gráfico de Evolução */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
               <h3 className="font-bold text-white text-sm">Gráfico de Evolução (Peso vs. Meta)</h3>
               {state.bodyLogs.length === 0 ? (
@@ -1901,7 +1803,6 @@ export default function App() {
               })()}
             </div>
 
-            {/* Histórico de Medições */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
               <h3 className="font-bold text-white text-sm">Histórico de Medições</h3>
               {state.bodyLogs.length === 0 ? (
@@ -1941,7 +1842,6 @@ export default function App() {
               )}
             </div>
 
-            {/* Acompanhamento por Fotos */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-bold text-white text-sm flex items-center gap-1.5">
@@ -1991,7 +1891,6 @@ export default function App() {
         )}
       </main>
 
-      {/* Navegação Inferior (Mobile) */}
       <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur border-t border-zinc-800">
         <div className="grid grid-cols-5">
           {navItems.map((item) => {
@@ -2013,7 +1912,6 @@ export default function App() {
         </div>
       </nav>
 
-      {/* Modal: Demonstração do Exercício */}
       {demoExercise && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-5 space-y-4">
@@ -2049,7 +1947,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal: Trocar Exercício com IA */}
       {exerciseSwapModal && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 space-y-4">
@@ -2110,7 +2007,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal: Trocar Alimento com IA */}
       {swapModal && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 space-y-4">
@@ -2180,7 +2076,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Modal: Gerar Novo Treino / Corrida / Dieta com IA */}
       {aiRequestModal && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 space-y-4">
