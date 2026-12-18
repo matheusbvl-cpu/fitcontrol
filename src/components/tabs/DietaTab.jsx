@@ -11,8 +11,19 @@ export default function DietaTab({ state, onOpenAi, onToggleMeal, onOpenFoodSwap
   const [addFoodMealId, setAddFoodMealId] = useState(null);
   const [foodForm, setFoodForm] = useState(EMPTY_FOOD);
 
-  const kcalTarget = state.dietTargets?.kcal || 0;
-  const protTarget = state.dietTargets?.proteina || 0;
+  const realKcal = (state.meals || []).reduce((acc, m) => acc + Number(m.kcal || 0), 0);
+  const realProt = Math.round((state.meals || []).reduce((acc, m) => acc + Number(m.proteina || 0), 0));
+  const realCarbo = Math.round((state.meals || []).reduce((acc, m) => acc + (m.alimentos || []).reduce((a, it) => a + Number(it.c || 0), 0), 0));
+  const realGord = Math.round((state.meals || []).reduce((acc, m) => acc + (m.alimentos || []).reduce((a, it) => a + Number(it.g || 0), 0), 0));
+
+  const targets = state.dietTargets || {};
+  const kcalTarget = realKcal > 0 ? realKcal : (targets.kcal || 0);
+  const protTarget = realProt > 0 ? realProt : (targets.proteina || 0);
+  const tdee = targets.tdee || 0;
+  const gastoAtiv = targets.gastoAtividades || 0;
+  const saldo = tdee > 0 ? kcalTarget - tdee : (targets.saldoCalorico || 0);
+  const saldoPct = tdee > 0 ? Math.round((saldo / tdee) * 100) : (targets.saldoPct || 0);
+
   const filteredShopping = categoryFilter === 'Todos' ? state.shoppingList : state.shoppingList.filter((it) => it.categoria === categoryFilter);
 
   return (
@@ -20,7 +31,23 @@ export default function DietaTab({ state, onOpenAi, onToggleMeal, onOpenFoodSwap
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold text-white">Dieta & Compras</h2>
-          <p className="text-sm text-zinc-400">{kcalTarget > 0 ? `Meta: ${kcalTarget} kcal • ${protTarget} g de proteína/dia.` : 'Nenhuma meta definida ainda.'}</p>
+          <p className="text-sm text-zinc-400">
+            {kcalTarget > 0
+              ? `Meta ofertada: ${kcalTarget} kcal • P: ${protTarget}g • C: ${realCarbo}g • G: ${realGord}g`
+              : 'Nenhuma meta definida ainda.'}
+          </p>
+          {tdee > 0 && (
+            <p className="text-xs text-zinc-400 mt-0.5">
+              TDEE ~{tdee} kcal (inclui ~{gastoAtiv} kcal/dia de atividades) •{' '}
+              <span className={saldo < -50 ? 'text-emerald-400 font-semibold' : saldo > 50 ? 'text-amber-400 font-semibold' : 'text-zinc-300 font-semibold'}>
+                {saldo < -50
+                  ? `Déficit de ${Math.abs(saldo)} kcal (${saldoPct}%)`
+                  : saldo > 50
+                  ? `Superávit de ${saldo} kcal (+${saldoPct}%)`
+                  : 'Manutenção calórica'}
+              </span>
+            </p>
+          )}
         </div>
         <button onClick={onOpenAi} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-semibold">
           <Sparkles className="w-4 h-4" /> Gerar nova dieta
