@@ -1051,7 +1051,7 @@ export default function App() {
             </div>
             <div>
               <h1 className="font-bold text-sm text-white leading-tight">FitControl</h1>
-              <p className="text-[11px] text-zinc-400">Treino • 5 km • Dieta</p>
+              <p className="text-[11px] text-zinc-400">Controle seus hábitos</p>
             </div>
           </div>
           <nav className="hidden sm:flex items-center gap-1">
