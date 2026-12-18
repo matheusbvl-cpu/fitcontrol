@@ -322,6 +322,31 @@ function getLatestWeightKg(prev) {
   return 75;
 }
 
+function estimateDailyActivityKcal(prev) {
+  const runPlans = prev?.runningPlan || [];
+  const totalWeeks = Math.max(1, new Set(runPlans.map((r) => r.semana)).size);
+  const runWeekKm = runPlans.length
+    ? runPlans.reduce((acc, r) => acc + Number(r.distancia || 0), 0) / totalWeeks
+    : 0;
+  const peso = getLatestWeightKg(prev);
+  // Aproximação clássica: ~1 kcal por kg por km corrido
+  const corridaKcalDia = Math.round((runWeekKm * peso * 1.0) / 7);
+
+  const workoutDays = (prev?.weekSchedule || []).filter(
+    (d) => d.ficha && d.ficha !== '-'
+  ).length || Object.values(prev?.workouts || {}).filter((w) => (w.exercicios || []).length > 0).length;
+
+  const avgExercises = (() => {
+    const list = Object.values(prev?.workouts || {}).filter((w) => (w.exercicios || []).length > 0);
+    if (list.length === 0) return 5;
+    return list.reduce((acc, w) => acc + w.exercicios.length, 0) / list.length;
+  })();
+
+  // Estimativa: ~45 kcal por exercício/sessão distribuído na semana
+  const musculacaoKcalDia = Math.round((workoutDays * avgExercises * 45) / 7);
+  return { corridaKcalDia, musculacaoKcalDia, totalAtividadesDia: corridaKcalDia + musculacaoKcalDia };
+}
+
 function calculatePhysiologicalTargets(prev, txt, kcalMatch, protMatch) {
   const profile = prev?.bodyProfile || {};
   const peso = getLatestWeightKg(prev);
@@ -329,20 +354,19 @@ function calculatePhysiologicalTargets(prev, txt, kcalMatch, protMatch) {
   const idade = Number(profile.idade || 30);
   const sexo = profile.sexo === 'F' ? 'F' : 'M';
 
-  const bmr = sexo === 'F'
-    ? 10 * peso + 6.25 * altura - 5 * idade - 161
-    : 10 * peso + 6.25 * altura - 5 * idade + 5;
+  // TMB (Mifflin-St Jeor)
+  const bmr = Math.round(
+    sexo === 'F'
+      ? 10 * peso + 6.25 * altura - 5 * idade - 161
+      : 10 * peso + 6.25 * altura - 5 * idade + 5
+  );
 
-  const activityMap = { sedentario: 1.2, leve: 1.375, moderado: 1.55, intenso: 1.725, atleta: 1.9 };
-  const baseFactor = activityMap[profile.nivelAtividade] || 1.55;
+  const activityMap = { sedentario: 1.2, leve: 1.375, moderado: 1.5, intenso: 1.65, atleta: 1.8 };
+  const baseFactor = activityMap[profile.nivelAtividade] || 1.4;
+  const { corridaKcalDia, musculacaoKcalDia, totalAtividadesDia } = estimateDailyActivityKcal(prev);
 
-  const runWeekAvgKm = (prev?.runningPlan || []).length
-    ? (prev.runningPlan.reduce((acc, r) => acc + Number(r.distancia || 0), 0) /
-        Math.max(1, new Set(prev.runningPlan.map((r) => r.semana)).size))
-    : 0;
-  const cardioBonus = Math.round(runWeekAvgKm * 45);
-  const workoutBonus = Object.keys(prev?.workouts || {}).length >= 4 ? 120 : 80;
-  const tdee = Math.round(bmr * baseFactor + cardioBonus + workoutBonus);
+  // TDEE = TMB * fator basal + gasto médio diário das atividades registradas
+  const tdee = Math.round(bmr * baseFactor + totalAtividadesDia);
 
   const secar = /secar|emagrecer|déficit|deficit|cutting|perder peso/.test(txt);
   const ganhar = /ganhar|massa|hipertrofia|bulking|crescer/.test(txt);
@@ -360,7 +384,18 @@ function calculatePhysiologicalTargets(prev, txt, kcalMatch, protMatch) {
   const gordura = Math.max(Math.round(peso * 0.8), Math.round((kcal * 0.25) / 9));
   const carbo = Math.max(20, Math.round((kcal - proteina * 4 - gordura * 9) / 4));
 
-  return { kcal, proteina, carbo, gordura, tdee, peso };
+  return {
+    kcal,
+    proteina,
+    carbo,
+    gordura,
+    bmr,
+    tdee,
+    corridaKcalDia,
+    musculacaoKcalDia,
+    totalAtividadesDia,
+    peso
+  };
 }
 
 function scaleCatalogItem(item, targetKcal, targetProtein) {
@@ -377,6 +412,7 @@ function scaleCatalogItem(item, targetKcal, targetProtein) {
     c: Number((item.c * ratio).toFixed(1)),
     g: Number((item.g * ratio).toFixed(1)),
     categoria: item.categoria,
+    refeicoes: item.refeicoes || [],
     tags: item.tags || []
   };
 }
@@ -400,12 +436,43 @@ function extractBlockedFoods(txt, vegano, vegetariano, semLactose, semCarneVerme
 function isFoodAllowed(item, vegano, vegetariano, semLactose, semCarneVermelha, blockedInfo) {
   const tags = item.tags || [];
   const name = item.nome.toLowerCase();
-  if (vegano && (!tags.includes('vegano') || /ovo|mel|leite|iogurte|whey/.test(name))) return false;
-  if (vegetariano && (tags.includes('carne_vermelha') || tags.includes('peixe') || /frango|tilápia|atum|carne/.test(name))) return false;
-  if (semLactose && (tags.includes('laticinio') || /iogurte|whey|leite|queijo/.test(name))) return false;
-  if (semCarneVermelha && (tags.includes('carne_vermelha') || /patinho|boi|carne/.test(name))) return false;
+  if (vegano && (!tags.includes('vegano') || /ovo|mel|leite|iogurte|whey|cottage|ricota/.test(name))) return false;
+  if (vegetariano && (tags.includes('carne_vermelha') || tags.includes('peixe') || /frango|tilápia|salmão|atum|sardinha|lombo|carne/.test(name))) return false;
+  if (semLactose && (tags.includes('laticinio') || /iogurte|whey|leite|queijo|cottage|ricota/.test(name))) return false;
+  if (semCarneVermelha && (tags.includes('carne_vermelha') || /patinho|alcatra|boi|carne/.test(name))) return false;
   if (blockedInfo.keywords.some((kw) => kw.length >= 3 && name.includes(kw))) return false;
   return true;
+}
+
+function pickFromCatalog(categoria, mealType, opts, fallbackId) {
+  const { vegano, vegetariano, semLactose, semCarneVermelha, blockedInfo, baixoCusto, usedIds } = opts;
+  const byCatAndMeal = FOOD_CATALOG.filter(
+    (c) =>
+      c.categoria === categoria &&
+      (!c.refeicoes || c.refeicoes.includes(mealType)) &&
+      isFoodAllowed(c, vegano, vegetariano, semLactose, semCarneVermelha, blockedInfo)
+  );
+  const pool = byCatAndMeal.length > 0
+    ? byCatAndMeal
+    : FOOD_CATALOG.filter(
+        (c) =>
+          c.categoria === categoria &&
+          isFoodAllowed(c, vegano, vegetariano, semLactose, semCarneVermelha, blockedInfo)
+      );
+
+  const unusedPool = pool.filter((c) => !usedIds.has(c.id));
+  const finalPool = unusedPool.length > 0 ? unusedPool : pool;
+
+  if (baixoCusto) {
+    const cheap = finalPool.find((c) => (c.tags || []).includes('baixo_custo'));
+    if (cheap) {
+      usedIds.add(cheap.id);
+      return cheap;
+    }
+  }
+  const chosen = finalPool[0] || FOOD_CATALOG.find((c) => c.id === fallbackId) || FOOD_CATALOG[0];
+  usedIds.add(chosen.id);
+  return chosen;
 }
 
 function buildShoppingFromMeals(meals, existingList = []) {
@@ -418,9 +485,10 @@ function buildShoppingFromMeals(meals, existingList = []) {
       counts[key] = (counts[key] || 0) + 1;
     }
   }
-  const generated = Object.entries(counts).slice(0, 12).map(([nome, freq]) => ({
+  const generated = Object.entries(counts).slice(0, 14).map(([nome, freq]) => ({
     id: uid('shop'),
     nome: `${nome} (${freq * 7}x/sem)`,
+    categoria: 'Extras',
     comprado: boughtNames.has(nome.toLowerCase())
   }));
   return [...generated, ...(existingList || []).filter((i) => i.comprado)];
@@ -436,8 +504,12 @@ export function getSmartFoodSubs(food, meals = [], aiHistory = []) {
 
   const cat = food?.categoria || 'carbo';
   const targetKcal = Number(food?.kcal || 150);
+  const mealTypes = food?.refeicoes || [];
   const candidates = FOOD_CATALOG.filter(
-    (c) => c.categoria === cat && isFoodAllowed(c, vegano, vegetariano, semLactose, semCarneVermelha, blockedInfo)
+    (c) =>
+      c.categoria === cat &&
+      (mealTypes.length === 0 || !c.refeicoes || c.refeicoes.some((t) => mealTypes.includes(t))) &&
+      isFoodAllowed(c, vegano, vegetariano, semLactose, semCarneVermelha, blockedInfo)
   );
 
   const used = new Set((meals || []).flatMap((m) => (m.alimentos || []).map((a) => a.nome.toLowerCase())));
@@ -676,12 +748,12 @@ export function applySmartAiRequest(prev, tipo, rawText) {
     const qtdRefeicoes = janela168 ? 3 : mealsMatch ? clamp(Number(mealsMatch[1]), 3, 6) : 4;
 
     const mealSpecs = [
-      { id: 'm1', nome: janela168 ? 'Quebra de Jejum' : 'Café da Manhã', horario: janela168 ? '12:00' : '07:30', share: 0.24 },
-      { id: 'm1b', nome: 'Colação', horario: '10:00', share: 0.1 },
-      { id: 'm2', nome: 'Almoço', horario: '13:00', share: 0.34 },
-      { id: 'm3', nome: 'Lanche da Tarde', horario: '16:30', share: 0.18 },
-      { id: 'm4', nome: 'Jantar', horario: '20:00', share: 0.24 },
-      { id: 'm5', nome: 'Ceia', horario: '22:00', share: 0.1 }
+      { id: 'm1', nome: janela168 ? 'Quebra de Jejum' : 'Café da Manhã', horario: janela168 ? '12:00' : '07:30', share: 0.22, mealType: janela168 ? 'principal' : 'cafe' },
+      { id: 'm1b', nome: 'Colação', horario: '10:00', share: 0.1, mealType: 'lanche' },
+      { id: 'm2', nome: 'Almoço', horario: '13:00', share: 0.34, mealType: 'principal' },
+      { id: 'm3', nome: 'Lanche da Tarde', horario: '16:30', share: 0.18, mealType: 'lanche' },
+      { id: 'm4', nome: 'Jantar', horario: '20:00', share: 0.26, mealType: 'principal' },
+      { id: 'm5', nome: 'Ceia', horario: '22:00', share: 0.1, mealType: 'ceia' }
     ];
 
     const selectedSpecs =
@@ -694,21 +766,7 @@ export function applySmartAiRequest(prev, tipo, rawText) {
         : mealSpecs;
 
     const totalShare = selectedSpecs.reduce((acc, s) => acc + s.share, 0);
-    const pickCatalog = (categoria, fallbackId) => {
-      const pool = FOOD_CATALOG.filter(
-        (c) => c.categoria === categoria && isFoodAllowed(c, vegano, vegetariano, semLactose, semCarneVermelha, blockedInfo)
-      );
-      if (baixoCusto) {
-        const cheap = pool.find((c) => (c.tags || []).includes('baixo_custo'));
-        if (cheap) return cheap;
-      }
-      return pool[0] || FOOD_CATALOG.find((c) => c.id === fallbackId) || FOOD_CATALOG[0];
-    };
-
-    const pCatalog = pickCatalog('proteina', 'cat-frango');
-    const cCatalog = lowCarb ? pickCatalog('vegetal', 'cat-salada') : pickCatalog('carbo', 'cat-arroz-int');
-    const fCatalog = pickCatalog('fruta', 'cat-banana');
-    const gCatalog = pickCatalog('gordura', 'cat-azeite');
+    const filterOpts = { vegano, vegetariano, semLactose, semCarneVermelha, blockedInfo, baixoCusto, usedIds: new Set() };
 
     const prevCompletedMeals = encaixeModo ? (prev.meals || []).filter((m) => m.feita) : [];
     const completedKcal = prevCompletedMeals.reduce((acc, m) => acc + Number(m.kcal || 0), 0);
@@ -719,12 +777,28 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       const mealKcal = Math.round(remainingKcal * normShare);
       const mealProt = Math.round(targets.proteina * normShare);
 
-      const protItem = scaleCatalogItem(pCatalog, mealKcal * 0.45, mealProt);
-      const carbItem = scaleCatalogItem(cCatalog, mealKcal * (lowCarb ? 0.2 : 0.38), 0);
-      const extraItem =
-        spec.id === 'm1' || spec.id === 'm1b' || spec.id === 'm3'
-          ? scaleCatalogItem(fCatalog, mealKcal * 0.17, 0)
-          : scaleCatalogItem(gCatalog, mealKcal * 0.17, 0);
+      const pCat = pickFromCatalog('proteina', spec.mealType, filterOpts, spec.mealType === 'principal' ? 'cat-frango' : 'cat-ovo');
+      const cCat = pickFromCatalog(
+        lowCarb ? 'vegetal' : 'carbo',
+        spec.mealType,
+        filterOpts,
+        spec.mealType === 'principal' ? 'cat-arroz-int' : 'cat-aveia'
+      );
+
+      let extraItem;
+      if (spec.mealType === 'cafe' || spec.mealType === 'lanche') {
+        const fCat = pickFromCatalog('fruta', spec.mealType, filterOpts, 'cat-banana');
+        extraItem = scaleCatalogItem(fCat, mealKcal * 0.2, 0);
+      } else if (spec.mealType === 'ceia') {
+        const gCat = pickFromCatalog('gordura', 'ceia', filterOpts, 'cat-castanhas');
+        extraItem = scaleCatalogItem(gCat, mealKcal * 0.35, 0);
+      } else {
+        const vCat = pickFromCatalog('vegetal', 'principal', filterOpts, 'cat-salada');
+        extraItem = scaleCatalogItem(vCat, Math.max(45, mealKcal * 0.12), 0);
+      }
+
+      const protItem = scaleCatalogItem(pCat, mealKcal * 0.45, mealProt);
+      const carbItem = scaleCatalogItem(cCat, mealKcal * (lowCarb ? 0.18 : 0.36), 0);
 
       const alimentos = [protItem, carbItem, extraItem];
       return {
@@ -743,15 +817,30 @@ export function applySmartAiRequest(prev, tipo, rawText) {
       : generatedMeals;
 
     const totalKcalCalc = finalMeals.reduce((acc, m) => acc + Number(m.kcal || 0), 0);
-    const totalProtCalc = Math.round(finalMeals.reduce((acc, m) => acc + Number(m.proteina || 0), 0));
+    const totalProtCalc = Math.round(finalMeals.reduce((acc, m) => acc + Number(m.p || m.proteina || 0), 0));
+    const totalCarboCalc = Math.round(finalMeals.reduce((acc, m) => acc + (m.alimentos || []).reduce((a, it) => a + Number(it.c || 0), 0), 0));
+    const totalGordCalc = Math.round(finalMeals.reduce((acc, m) => acc + (m.alimentos || []).reduce((a, it) => a + Number(it.g || 0), 0), 0));
+
+    const saldoCalorico = totalKcalCalc - targets.tdee;
+    const saldoPct = targets.tdee > 0 ? Math.round((saldoCalorico / targets.tdee) * 100) : 0;
+    const modoSaldo = saldoCalorico < -50 ? 'deficit' : saldoCalorico > 50 ? 'superavit' : 'manutencao';
+
     const alerts = [];
-    if (targets.kcal < targets.tdee - 750) alerts.push('déficit agressivo');
+    if (totalKcalCalc < targets.tdee - 750) alerts.push('déficit agressivo');
     if (totalProtCalc < Math.round(targets.peso * 1.4)) alerts.push('proteína abaixo do ideal');
 
+    const saldoLabel =
+      modoSaldo === 'deficit'
+        ? `déficit de ${Math.abs(saldoCalorico)} kcal (${saldoPct}%)`
+        : modoSaldo === 'superavit'
+        ? `superávit de ${saldoCalorico} kcal (+${saldoPct}%)`
+        : 'manutenção calórica';
+
     const tags = [
-      `${targets.kcal} kcal meta (calculado ${totalKcalCalc} kcal)`,
-      `${targets.proteina} g prot meta (calculado ${totalProtCalc} g)`,
-      `C:${targets.carbo}g G:${targets.gordura}g`,
+      `ofertado ${totalKcalCalc} kcal`,
+      `P: ${totalProtCalc}g • C: ${totalCarboCalc}g • G: ${totalGordCalc}g`,
+      `TMB ~${targets.bmr} kcal • Atividades ~${targets.totalAtividadesDia} kcal/dia (Musc ~${targets.musculacaoKcalDia} + Corrida ~${targets.corridaKcalDia})`,
+      saldoLabel,
       `${finalMeals.length} refeições`,
       encaixeModo && 'encaixe preservando feitas',
       janela168 && 'janela 16/8',
@@ -769,7 +858,20 @@ export function applySmartAiRequest(prev, tipo, rawText) {
     return {
       updatedState: {
         ...prev,
-        dietTargets: { kcal: targets.kcal, proteina: targets.proteina, carbo: targets.carbo, gordura: targets.gordura },
+        dietTargets: {
+          kcal: totalKcalCalc,
+          proteina: totalProtCalc,
+          carbo: totalCarboCalc,
+          gordura: totalGordCalc,
+          bmr: targets.bmr,
+          gastoAtividades: targets.totalAtividadesDia,
+          corridaKcalDia: targets.corridaKcalDia,
+          musculacaoKcalDia: targets.musculacaoKcalDia,
+          tdee: targets.tdee,
+          saldoCalorico,
+          saldoPct,
+          modoSaldo
+        },
         meals: finalMeals,
         shoppingList: updatedShopping
       },
