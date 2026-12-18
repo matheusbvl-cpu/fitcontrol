@@ -1,0 +1,195 @@
+import { INITIAL_WEEK_SCHEDULE } from '../data/initialData';
+
+let seq = 0;
+const uid = (prefix) => `${prefix}-${Date.now()}-${++seq}`;
+
+export function applySmartAiRequest(prev, tipo, rawText) {
+  const txt = (rawText || '').toLowerCase();
+
+  if (tipo === 'treino') {
+    const focaOmbro = txt.includes('ombro');
+    const focaPeito = txt.includes('peito') || txt.includes('peitoral');
+    const focaCostas = txt.includes('costa') || txt.includes('dorsal');
+    const focaBracos = txt.includes('braço') || txt.includes('braco') || txt.includes('bíceps') || txt.includes('biceps') || txt.includes('tríceps') || txt.includes('triceps');
+    const focaPernas = txt.includes('perna') || txt.includes('coxa') || txt.includes('glúteo') || txt.includes('gluteo');
+    const emCasa = txt.includes('casa') || txt.includes('halter') || txt.includes('sem academia');
+
+    const altWorkouts = {
+      A: {
+        titulo: `Ficha A — ${focaOmbro ? 'Ênfase Ombros' : focaPeito ? 'Ênfase Peito' : 'Peito, Ombros e Tríceps'} (IA)`,
+        exercicios: [
+          { id: uid('a1'), nome: emCasa ? 'Flexão de braço inclinada' : focaOmbro ? 'Desenvolvimento militar com barra' : 'Supino reto com halteres', series: focaPeito || focaOmbro ? '4x8-10' : '4x10', descanso: '75s', musculo: 'Peitoral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/28/supino-reto-com-barra/' },
+          { id: uid('a2'), nome: emCasa ? 'Supino no chão com halteres' : 'Supino inclinado na máquina', series: '3x10-12', descanso: '60s', musculo: 'Peitoral superior', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/12/supino-inclinado-com-halteres/' },
+          { id: uid('a3'), nome: focaOmbro ? 'Elevação lateral no cabo' : 'Desenvolvimento Arnold', series: focaOmbro ? '4x12-15' : '3x10-12', descanso: '60s', musculo: 'Ombros', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/03/desenvolvimento-com-halteres/' },
+          { id: uid('a4'), nome: emCasa ? 'Crucifixo com halteres' : 'Crucifixo no crossover', series: '3x12-15', descanso: '45s', musculo: 'Peitoral', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' },
+          { id: uid('a5'), nome: focaBracos ? 'Tríceps testa com barra W' : 'Tríceps francês com halter', series: focaBracos ? '4x12' : '3x12', descanso: '45s', musculo: 'Tríceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/14/triceps-pulley/' }
+        ]
+      },
+      B: {
+        titulo: `Ficha B — ${focaCostas ? 'Ênfase Costas' : focaBracos ? 'Ênfase Braços' : 'Costas e Bíceps'} (IA)`,
+        exercicios: [
+          { id: uid('b1'), nome: emCasa ? 'Remada unilateral com halter' : 'Puxada triângulo na polia', series: focaCostas ? '4x8-10' : '4x10-12', descanso: '75s', musculo: 'Dorsais', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/10/puxada-frontal/' },
+          { id: uid('b2'), nome: focaCostas ? 'Remada cavalinho' : emCasa ? 'Remada curvada com halteres' : 'Remada baixa na polia', series: '4x10', descanso: '75s', musculo: 'Costas médias', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/19/remada-curvada/' },
+          { id: uid('b3'), nome: emCasa ? 'Crucifixo inverso com halteres' : 'Face pull com corda', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/07/02/crucifixo-inverso/' },
+          { id: uid('b4'), nome: 'Rosca alternada com halteres', series: focaBracos ? '4x10-12' : '3x10-12', descanso: '60s', musculo: 'Bíceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/17/rosca-direta/' },
+          { id: uid('b5'), nome: emCasa ? 'Rosca martelo com halteres' : 'Rosca Scott na máquina', series: focaBracos ? '4x12' : '3x12', descanso: '45s', musculo: 'Bíceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/07/rosca-martelo/' }
+        ]
+      },
+      C: {
+        titulo: `Ficha C — ${focaPernas ? 'Ênfase Pernas' : 'Pernas e Panturrilha'} (IA)`,
+        exercicios: [
+          { id: uid('c1'), nome: emCasa ? 'Agachamento búlgaro com halteres' : focaPernas ? 'Agachamento livre' : 'Leg press 45°', series: focaPernas ? '4x8-10' : '4x10', descanso: '90s', musculo: 'Quadríceps / Glúteos', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/21/agachamento-livre/' },
+          { id: uid('c2'), nome: 'Afundo com halteres', series: '3x10 cada', descanso: '60s', musculo: 'Quadríceps', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/24/cadeira-extensora/' },
+          { id: uid('c3'), nome: 'Stiff com halteres', series: focaPernas ? '4x10-12' : '3x12', descanso: '75s', musculo: 'Glúteos / Posterior', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/26/stiff/' },
+          { id: uid('c4'), nome: emCasa ? 'Elevação pélvica com halter' : 'Cadeira flexora', series: '3x12', descanso: '60s', musculo: 'Posterior de coxa', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/31/mesa-flexora/' },
+          { id: uid('c5'), nome: emCasa ? 'Panturrilha unilateral no degrau' : 'Panturrilha sentado', series: '4x15', descanso: '45s', musculo: 'Panturrilha', carga: '', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/21/panturrilha-em-pe/' }
+        ]
+      }
+    };
+
+    const freqMatch = txt.match(/([3-6])\s*x|([3-6])\s*dias/);
+    const freq = freqMatch ? Number(freqMatch[1] || freqMatch[2]) : null;
+    const updatedSchedule = (prev.weekSchedule || INITIAL_WEEK_SCHEDULE).map((d, idx) => {
+      if (freq === 3) {
+        if (idx === 0) return { ...d, treino: 'Musculação', ficha: 'A', foco: altWorkouts.A.titulo };
+        if (idx === 2) return { ...d, treino: 'Musculação', ficha: 'B', foco: altWorkouts.B.titulo };
+        if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'C', foco: altWorkouts.C.titulo };
+        if (idx === 1 || idx === 3) return { ...d, treino: 'Descanso / Cardio', ficha: '-', foco: 'Recuperação ativa' };
+      } else if (freq === 4) {
+        if (idx === 0) return { ...d, treino: 'Musculação', ficha: 'A', foco: altWorkouts.A.titulo };
+        if (idx === 1) return { ...d, treino: 'Musculação', ficha: 'B', foco: altWorkouts.B.titulo };
+        if (idx === 3) return { ...d, treino: 'Musculação', ficha: 'C', foco: altWorkouts.C.titulo };
+        if (idx === 4) return { ...d, treino: 'Musculação', ficha: 'A', foco: altWorkouts.A.titulo };
+        if (idx === 2) return { ...d, treino: 'Descanso / Cardio', ficha: '-', foco: 'Mobilidade / Core' };
+      }
+      return d;
+    });
+
+    const detalhes = [
+      focaOmbro && 'ênfase em ombros',
+      focaPeito && 'ênfase em peito',
+      focaCostas && 'ênfase em costas',
+      focaBracos && 'ênfase em braços',
+      focaPernas && 'ênfase em pernas',
+      emCasa && 'adaptado para casa/halteres',
+      freq && `agenda ajustada para ${freq}x na semana`
+    ].filter(Boolean);
+
+    return {
+      updatedState: { ...prev, workouts: altWorkouts, weekSchedule: updatedSchedule },
+      resumo: `Fichas A, B e C atualizadas com sucesso${detalhes.length ? ` (${detalhes.join(', ')})` : ''}.`
+    };
+  }
+
+  if (tipo === 'corrida') {
+    const focaPace = txt.includes('pace') || txt.includes('velocidade') || txt.includes('rápido') || txt.includes('rapido') || txt.includes('tiro');
+    const quer10k = txt.includes('10k') || txt.includes('10 km');
+    const quer5k = txt.includes('5k') || txt.includes('5 km');
+    const diasMap = [
+      { key: 'seg', label: 'Segunda' }, { key: 'ter', label: 'Terça' }, { key: 'qua', label: 'Quarta' },
+      { key: 'qui', label: 'Quinta' }, { key: 'sex', label: 'Sexta' }, { key: 'sáb', label: 'Sábado' },
+      { key: 'sab', label: 'Sábado' }, { key: 'dom', label: 'Domingo' }
+    ];
+    const diasDetectados = [];
+    diasMap.forEach(({ key, label }) => {
+      if (txt.includes(key) && !diasDetectados.includes(label)) diasDetectados.push(label);
+    });
+    const freqMatch = txt.match(/([2-4])\s*(x|dias|corridas)/);
+    const diasEscolhidos = diasDetectados.length > 0 ? diasDetectados : freqMatch && Number(freqMatch[1]) === 2 ? ['Terça', 'Sexta'] : ['Terça', 'Quinta', 'Sexta'];
+
+    const newPlan = Array.from({ length: 8 }, (_, idx) => {
+      const s = idx + 1;
+      return diasEscolhidos.map((dia, di) => {
+        const isLongo = di === diasEscolhidos.length - 1;
+        const isTiro = !isLongo && di === 1 && focaPace;
+        const distBase = quer10k ? 4.0 + s * 0.7 : quer5k ? 2.5 + s * 0.3 : 2.5 + s * 0.25;
+        const distancia = Number(Math.min(quer10k ? 10 : 6, isLongo ? distBase + 0.8 : distBase).toFixed(1));
+        return {
+          id: uid(`r-${s}-${di}`),
+          semana: s,
+          dia,
+          tipo: isTiro ? 'Intervalado (Tiros 400m)' : isLongo ? (quer10k ? 'Longo / Simulado 10 km' : 'Longo / Simulado 5 km') : 'Leve / Conversado',
+          distancia,
+          metaPace: isTiro ? '6:20 /km' : isLongo ? (focaPace ? '6:45 /km' : '7:00 /km') : '7:40 /km',
+          feito: false,
+          tempoReal: '',
+          paceReal: ''
+        };
+      });
+    }).flat();
+
+    return {
+      updatedState: { ...prev, runningPlan: newPlan },
+      resumo: `Planilha de 8 semanas recriada para ${diasEscolhidos.join(', ')}${focaPace ? ' com treinos intervalados de pace' : ''}${quer10k ? ' (progressão até 10 km)' : ''}.`
+    };
+  }
+
+  if (tipo === 'dieta') {
+    const kcalMatch = txt.match(/(\d{3,4})\s*kcal/);
+    const protMatch = txt.match(/(\d{2,3})\s*g\s*(de\s*)?prot/);
+    const secar = txt.includes('secar') || txt.includes('emagrecer') || txt.includes('déficit') || txt.includes('deficit') || txt.includes('cutting');
+    const ganhar = txt.includes('ganhar') || txt.includes('massa') || txt.includes('hipertrofia') || txt.includes('bulking');
+    const semLactose = txt.includes('lactose') || txt.includes('leite');
+    const lowCarb = txt.includes('low carb') || txt.includes('pouco carbo');
+    const semCarneVermelha = txt.includes('sem carne vermelha') || txt.includes('frango') || txt.includes('peixe');
+
+    const novaMetaKcal = kcalMatch ? Number(kcalMatch[1]) : secar ? 1850 : ganhar ? 2600 : 2100;
+    const novaMetaProt = protMatch ? Number(protMatch[1]) : ganhar ? 170 : 150;
+    const fator = novaMetaKcal / 2100;
+
+    const newMeals = [
+      {
+        id: 'm1', nome: 'Café da Manhã', horario: '07:30',
+        alimentos: [
+          { id: uid('al'), nome: '3 ovos mexidos', kcal: 215, p: 19, c: 2, g: 15, categoria: 'proteina' },
+          { id: uid('al'), nome: lowCarb ? '1/2 abacate (80 g)' : '2 fatias de pão 100% integral', kcal: Math.round((lowCarb ? 130 : 140) * fator), p: lowCarb ? 2 : 6, c: lowCarb ? 6 : 24, g: lowCarb ? 12 : 2, categoria: lowCarb ? 'gordura' : 'carbo' },
+          { id: uid('al'), nome: semLactose ? '1 maçã média + café preto' : '150 g iogurte natural + café', kcal: 105, p: semLactose ? 1 : 7, c: 20, g: 1, categoria: 'fruta' }
+        ]
+      },
+      {
+        id: 'm2', nome: 'Almoço', horario: '12:30',
+        alimentos: [
+          { id: uid('al'), nome: `${Math.round(160 * fator)} g peito de frango ou tilápia grelhada`, kcal: Math.round(250 * fator), p: Math.round(42 * fator), c: 0, g: 5, categoria: 'proteina' },
+          { id: uid('al'), nome: lowCarb ? 'Legumes assados no azeite (200 g)' : `${Math.round(160 * fator)} g arroz integral ou mandioca`, kcal: Math.round((lowCarb ? 140 : 210) * fator), p: 4, c: lowCarb ? 16 : Math.round(44 * fator), g: lowCarb ? 8 : 1, categoria: 'carbo' },
+          { id: uid('al'), nome: '100 g feijão + salada verde com azeite', kcal: 165, p: 4, c: 16, g: 10, categoria: 'gordura' }
+        ]
+      },
+      {
+        id: 'm3', nome: 'Lanche da Tarde', horario: '16:30',
+        alimentos: [
+          { id: uid('al'), nome: semLactose ? '1 scoop proteína vegetal / isolada' : '1 scoop whey protein', kcal: 120, p: 24, c: 3, g: 1, categoria: 'proteina' },
+          { id: uid('al'), nome: lowCarb ? '20 g castanhas / nozes' : '1 banana prata', kcal: lowCarb ? 130 : 95, p: lowCarb ? 3 : 1, c: lowCarb ? 3 : 24, g: lowCarb ? 13 : 0, categoria: lowCarb ? 'gordura' : 'fruta' },
+          { id: uid('al'), nome: lowCarb ? '100 g morango' : '40 g aveia em flocos', kcal: lowCarb ? 50 : Math.round(150 * fator), p: lowCarb ? 1 : 5, c: lowCarb ? 12 : Math.round(27 * fator), g: lowCarb ? 0 : 3, categoria: 'carbo' }
+        ]
+      },
+      {
+        id: 'm4', nome: 'Jantar', horario: '20:30',
+        alimentos: [
+          { id: uid('al'), nome: semCarneVermelha ? '160 g tilápia grelhada' : `${Math.round(150 * fator)} g patinho moído ou omelete`, kcal: Math.round((semCarneVermelha ? 210 : 280) * fator), p: Math.round(35 * fator), c: 0, g: semCarneVermelha ? 4 : 14, categoria: 'proteina' },
+          { id: uid('al'), nome: lowCarb ? 'Mix de abobrinha e brócolis (200 g)' : `${Math.round(180 * fator)} g batata-doce cozida`, kcal: Math.round((lowCarb ? 75 : 160) * fator), p: 3, c: lowCarb ? 14 : Math.round(36 * fator), g: 0, categoria: 'carbo' },
+          { id: uid('al'), nome: 'Salada verde + 1 col. azeite', kcal: 110, p: 1, c: 6, g: 9, categoria: 'vegetal' }
+        ]
+      }
+    ].map((m) => ({
+      ...m,
+      feita: false,
+      kcal: m.alimentos.reduce((acc, it) => acc + Number(it.kcal || 0), 0),
+      proteina: Math.round(m.alimentos.reduce((acc, it) => acc + Number(it.p || 0), 0))
+    }));
+
+    const tags = [
+      `${novaMetaKcal} kcal`,
+      `${novaMetaProt} g proteína`,
+      semLactose && 'sem lactose',
+      lowCarb && 'low carb',
+      semCarneVermelha && 'sem carne vermelha'
+    ].filter(Boolean);
+
+    return {
+      updatedState: { ...prev, dietTargets: { kcal: novaMetaKcal, proteina: novaMetaProt }, meals: newMeals },
+      resumo: `Cardápio recalculado com sucesso: ${tags.join(' • ')}.`
+    };
+  }
+
+  return { updatedState: prev, resumo: 'Alteração aplicada.' };
+}
