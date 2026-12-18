@@ -1265,19 +1265,33 @@ export default function App() {
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex gap-2">
-                {['A', 'B', 'C'].map((f) => (
-                  <button
-                    key={f}
-                    onClick={() => setSelectedWorkout(f)}
-                    className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors ${
-                      selectedWorkout === f
-                        ? 'bg-orange-500 text-white'
-                        : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    Ficha {f}
-                  </button>
-                ))}
+                {['A', 'B', 'C'].map((f) => {
+                  const diasDaFicha = (state.weekSchedule || [])
+                    .filter((d) => d.ficha === f)
+                    .map((d) => d.dia.slice(0, 3));
+                  return (
+                    <button
+                      key={f}
+                      onClick={() => setSelectedWorkout(f)}
+                      className={`px-4 py-2 rounded-xl text-sm font-semibold transition-colors flex flex-col items-center leading-tight ${
+                        selectedWorkout === f
+                          ? 'bg-orange-500 text-white'
+                          : 'bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      <span>Ficha {f}</span>
+                      {diasDaFicha.length > 0 && (
+                        <span
+                          className={`text-[10px] font-normal mt-0.5 ${
+                            selectedWorkout === f ? 'text-orange-100' : 'text-zinc-500'
+                          }`}
+                        >
+                          {diasDaFicha.join(' • ')}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
               <div className="flex items-center gap-1.5 bg-zinc-900 border border-zinc-800 px-3 py-2 rounded-xl">
                 <Timer className={`w-4 h-4 ${restRunning ? 'text-orange-400 animate-pulse' : 'text-zinc-400'}`} />
@@ -1945,6 +1959,22 @@ export default function App() {
             {/* Acompanhamento por Fotos */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-bold text-white">{state.workouts[selectedWorkout].titulo}</h3>
+                {(() => {
+                  const dias = (state.weekSchedule || [])
+                    .filter((d) => d.ficha === selectedWorkout)
+                    .map((d) => d.dia);
+                  if (dias.length === 0) return null;
+                  return (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-semibold">
+                      <Calendar className="w-3.5 h-3.5" />
+                      {dias.join(' e ')}
+                    </span>
+                  );
+                })()}
+              </div>
+              <div className="space-y-2">
+                {state.workouts[selectedWorkout].exercicios.map((ex) => (
                 <h3 className="font-bold text-white text-sm flex items-center gap-1.5">
                   <Camera className="w-4 h-4 text-orange-400" /> Fotos de Evolução
                 </h3>
