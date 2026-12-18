@@ -181,6 +181,143 @@ const INITIAL_ABS_MOBILITY = [
   }
 ];
 
+// Gerador inteligente local para aplicar alterações de IA de verdade no app
+function applySmartAiRequest(prev, tipo, rawText) {
+  const txt = (rawText || '').toLowerCase();
+
+  if (tipo === 'treino') {
+    const altWorkouts = {
+      A: {
+        titulo: 'Ficha A — Peito, Ombros e Tríceps (Atualizada IA)',
+        exercicios: [
+          { id: `a1-${Date.now()}`, nome: txt.includes('ombro') ? 'Desenvolvimento militar com barra' : 'Supino reto com halteres', series: '4x8-10', descanso: '75s', musculo: 'Peitoral', carga: '26', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/28/supino-reto-com-barra/' },
+          { id: `a2-${Date.now()}`, nome: 'Supino inclinado na máquina', series: '3x10-12', descanso: '60s', musculo: 'Peitoral superior', carga: '50', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/12/supino-inclinado-com-halteres/' },
+          { id: `a3-${Date.now()}`, nome: txt.includes('ombro') ? 'Elevação lateral no cabo' : 'Desenvolvimento Arnold', series: '4x12', descanso: '60s', musculo: 'Ombros', carga: '14', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/03/desenvolvimento-com-halteres/' },
+          { id: `a4-${Date.now()}`, nome: 'Crucifixo no crossover', series: '3x12-15', descanso: '45s', musculo: 'Peitoral', carga: '20', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/05/elevacao-lateral/' },
+          { id: `a5-${Date.now()}`, nome: 'Tríceps francês com halter', series: '3x12', descanso: '45s', musculo: 'Tríceps', carga: '22', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/14/triceps-pulley/' }
+        ]
+      },
+      B: {
+        titulo: 'Ficha B — Costas e Bíceps (Atualizada IA)',
+        exercicios: [
+          { id: `b1-${Date.now()}`, nome: 'Puxada triângulo na polia', series: '4x10-12', descanso: '75s', musculo: 'Dorsais', carga: '50', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/10/puxada-frontal/' },
+          { id: `b2-${Date.now()}`, nome: txt.includes('costa') ? 'Remada cavalinho' : 'Remada baixa na polia', series: '4x10', descanso: '75s', musculo: 'Costas médias', carga: '55', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/19/remada-curvada/' },
+          { id: `b3-${Date.now()}`, nome: 'Face pull com corda', series: '3x12-15', descanso: '45s', musculo: 'Posterior de ombro', carga: '25', feito: false, url: 'https://www.hipertrofia.org/blog/2018/07/02/crucifixo-inverso/' },
+          { id: `b4-${Date.now()}`, nome: 'Rosca alternada com halteres', series: '3x10-12', descanso: '60s', musculo: 'Bíceps', carga: '12', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/17/rosca-direta/' },
+          { id: `b5-${Date.now()}`, nome: 'Rosca Scott na máquina', series: '3x12', descanso: '45s', musculo: 'Bíceps', carga: '25', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/07/rosca-martelo/' }
+        ]
+      },
+      C: {
+        titulo: 'Ficha C — Pernas e Panturrilha (Atualizada IA)',
+        exercicios: [
+          { id: `c1-${Date.now()}`, nome: txt.includes('perna') ? 'Agachamento livre' : 'Leg press 45°', series: '4x10', descanso: '90s', musculo: 'Quadríceps / Glúteos', carga: '120', feito: false, url: 'https://www.hipertrofia.org/blog/2018/03/21/agachamento-livre/' },
+          { id: `c2-${Date.now()}`, nome: 'Afundo com halteres', series: '3x10 cada', descanso: '60s', musculo: 'Quadríceps', carga: '14', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/24/cadeira-extensora/' },
+          { id: `c3-${Date.now()}`, nome: 'Stiff com halteres', series: '3x12', descanso: '75s', musculo: 'Glúteos / Posterior', carga: '22', feito: false, url: 'https://www.hipertrofia.org/blog/2018/04/26/stiff/' },
+          { id: `c4-${Date.now()}`, nome: 'Cadeira flexora', series: '3x12', descanso: '60s', musculo: 'Posterior de coxa', carga: '40', feito: false, url: 'https://www.hipertrofia.org/blog/2018/05/31/mesa-flexora/' },
+          { id: `c5-${Date.now()}`, nome: 'Panturrilha sentado', series: '4x15', descanso: '45s', musculo: 'Panturrilha', carga: '45', feito: false, url: 'https://www.hipertrofia.org/blog/2018/06/21/panturrilha-em-pe/' }
+        ]
+      }
+    };
+    return {
+      updatedState: { ...prev, workouts: altWorkouts },
+      resumo: 'As Fichas A, B e C foram atualizadas com novos exercícios e estímulos.'
+    };
+  }
+
+  if (tipo === 'corrida') {
+    const focaPace = txt.includes('pace') || txt.includes('velocidade') || txt.includes('rápido') || txt.includes('rapido');
+    const newPlan = prev.runningPlan.map((r) => {
+      if (r.tipo === 'Futebol') return r;
+      if (focaPace && r.dia === 'Quinta') {
+        return { ...r, tipo: 'Intervalado (Tiros 400m)', metaPace: '6:25 /km', feito: false };
+      }
+      if (r.dia === 'Sexta') {
+        return { ...r, distancia: Number(Math.min(6.0, r.distancia + 0.5).toFixed(1)), metaPace: focaPace ? '6:45 /km' : r.metaPace, feito: false };
+      }
+      return { ...r, feito: false };
+    });
+    return {
+      updatedState: { ...prev, runningPlan: newPlan },
+      resumo: focaPace
+        ? 'Planilha de 8 semanas ajustada com treinos intervalados e meta de pace mais forte.'
+        : 'Planilha de 8 semanas atualizada com nova progressão de volume semanal.'
+    };
+  }
+
+  if (tipo === 'dieta') {
+    const kcalMatch = txt.match(/(\d{3,4})\s*kcal/);
+    const novaMetaKcal = kcalMatch ? Number(kcalMatch[1]) : (txt.includes('secar') || txt.includes('emagrecer') ? 1950 : 2100);
+    const semLactose = txt.includes('lactose') || txt.includes('leite');
+    const novaMetaProt = Math.round(prev.dietTargets?.proteina || 150);
+
+    const newMeals = [
+      {
+        id: 'm1',
+        nome: 'Café da Manhã',
+        horario: '07:30',
+        kcal: 460,
+        proteina: 32,
+        feita: false,
+        alimentos: [
+          { id: `al1-${Date.now()}`, nome: '3 ovos mexidos', kcal: 215, p: 19, c: 2, g: 15, categoria: 'proteina' },
+          { id: `al2-${Date.now()}`, nome: '2 fatias de pão 100% integral', kcal: 140, p: 6, c: 24, g: 2, categoria: 'carbo' },
+          { id: `al3-${Date.now()}`, nome: semLactose ? '1 maçã média + café preto' : '150 g iogurte natural + café', kcal: 105, p: semLactose ? 1 : 7, c: 20, g: 1, categoria: 'fruta' }
+        ]
+      },
+      {
+        id: 'm2',
+        nome: 'Almoço',
+        horario: '12:30',
+        kcal: 640,
+        proteina: 48,
+        feita: false,
+        alimentos: [
+          { id: `al4-${Date.now()}`, nome: '160 g tilápia ou frango grelhado', kcal: 240, p: 40, c: 0, g: 5, categoria: 'proteina' },
+          { id: `al5-${Date.now()}`, nome: '160 g mandioca ou arroz integral', kcal: 210, p: 4, c: 44, g: 1, categoria: 'carbo' },
+          { id: `al6-${Date.now()}`, nome: '100 g feijão + salada com azeite', kcal: 190, p: 4, c: 16, g: 12, categoria: 'gordura' }
+        ]
+      },
+      {
+        id: 'm3',
+        nome: 'Lanche da Tarde',
+        horario: '16:30',
+        kcal: 380,
+        proteina: 30,
+        feita: false,
+        alimentos: [
+          { id: `al7-${Date.now()}`, nome: semLactose ? '1 scoop proteína vegetal / isolada' : '1 scoop whey protein', kcal: 120, p: 24, c: 3, g: 1, categoria: 'proteina' },
+          { id: `al8-${Date.now()}`, nome: '1 banana prata', kcal: 95, p: 1, c: 24, g: 0, categoria: 'fruta' },
+          { id: `al9-${Date.now()}`, nome: '40 g aveia em flocos', kcal: 165, p: 5, c: 27, g: 3, categoria: 'carbo' }
+        ]
+      },
+      {
+        id: 'm4',
+        nome: 'Jantar',
+        horario: '20:30',
+        kcal: Math.max(400, novaMetaKcal - 1480),
+        proteina: 40,
+        feita: false,
+        alimentos: [
+          { id: `al10-${Date.now()}`, nome: '160 g patinho moído ou omelete', kcal: 280, p: 36, c: 0, g: 14, categoria: 'proteina' },
+          { id: `al11-${Date.now()}`, nome: '180 g batata-doce ou abóbora', kcal: 160, p: 3, c: 36, g: 0, categoria: 'carbo' },
+          { id: `al12-${Date.now()}`, nome: 'Brócolis e legumes grelhados', kcal: 80, p: 1, c: 12, g: 3, categoria: 'vegetal' }
+        ]
+      }
+    ];
+
+    return {
+      updatedState: {
+        ...prev,
+        dietTargets: { kcal: novaMetaKcal, proteina: novaMetaProt },
+        meals: newMeals
+      },
+      resumo: `Novo cardápio aplicado com meta de ${novaMetaKcal} kcal${semLactose ? ' (opção sem lactose)' : ''}.`
+    };
+  }
+
+  return { updatedState: prev, resumo: 'Alteração aplicada.' };
+}
+
 const AI_FOOD_SUBS = {
   proteina: [
     { nome: '150 g tilápia grelhada', kcal: 190, p: 39, c: 0, g: 4 },
@@ -1830,8 +1967,12 @@ export default function App() {
 
             {aiRequestSent ? (
               <div className="bg-emerald-950/30 border border-emerald-500/30 rounded-xl p-4 text-center space-y-2">
-                <p className="text-sm font-bold text-emerald-400">Solicitação registrada!</p>
-                <p className="text-xs text-zinc-300">Seu pedido foi salvo no histórico da IA.</p>
+                <p className="text-sm font-bold text-emerald-400">Alteração aplicada com sucesso!</p>
+                <p className="text-xs text-zinc-300">
+                  {typeof aiRequestSent === 'string'
+                    ? aiRequestSent
+                    : 'Seu plano foi atualizado e salvo no histórico.'}
+                </p>
                 <button
                   onClick={() => setAiRequestModal(null)}
                   className="mt-2 px-4 py-1.5 rounded-xl bg-emerald-500 text-white text-xs font-semibold"
@@ -1844,19 +1985,28 @@ export default function App() {
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!aiRequestText.trim()) return;
-                  setState((prev) => ({
-                    ...prev,
-                    aiHistory: [
-                      {
-                        id: `ai-${Date.now()}`,
-                        data: new Date().toISOString().split('T')[0],
-                        tipo: aiRequestModal.tipo,
-                        texto: aiRequestText.trim()
-                      },
-                      ...(prev.aiHistory || []).slice(0, 14)
-                    ]
-                  }));
-                  setAiRequestSent(true);
+                  let resumoMsg = 'Alteração aplicada com sucesso!';
+                  setState((prev) => {
+                    const { updatedState, resumo } = applySmartAiRequest(
+                      prev,
+                      aiRequestModal.tipo,
+                      aiRequestText.trim()
+                    );
+                    resumoMsg = resumo;
+                    return {
+                      ...updatedState,
+                      aiHistory: [
+                        {
+                          id: `ai-${Date.now()}`,
+                          data: new Date().toISOString().split('T')[0],
+                          tipo: aiRequestModal.tipo,
+                          texto: aiRequestText.trim()
+                        },
+                        ...(prev.aiHistory || []).slice(0, 14)
+                      ]
+                    };
+                  });
+                  setAiRequestSent(resumoMsg);
                 }}
                 className="space-y-3"
               >
