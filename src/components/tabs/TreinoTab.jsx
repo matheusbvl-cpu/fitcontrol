@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Circle, Timer, PlayCircle, Sparkles, X, Plus } from 'lucide-react';
+import { generateContextualExercise } from '../../utils/aiEngine';
 
 const EMPTY_EXERCISE = {
   nome: '',
@@ -20,6 +21,12 @@ export default function TreinoTab({
   const fichas = Object.keys(state.workouts || {});
   const activeKey = state.workouts?.[selectedWorkout] ? selectedWorkout : fichas[0] || 'A';
   const current = state.workouts?.[activeKey] || { titulo: `Ficha ${activeKey}`, exercicios: [] };
+
+  const handleGenerateExercise = () => {
+    const suggestion = generateContextualExercise(current, state.aiHistory);
+    setForm(suggestion);
+    setShowAddForm(true);
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -112,15 +119,24 @@ export default function TreinoTab({
       </div>
 
       <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-bold text-white">{current.titulo}</h3>
-          <button
-            type="button"
-            onClick={() => setShowAddForm((v) => !v)}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-orange-300"
-          >
-            <Plus className="w-3.5 h-3.5" /> Adicionar exercício
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleGenerateExercise}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-orange-500/40 text-xs font-semibold text-orange-300"
+            >
+              <Sparkles className="w-3.5 h-3.5" /> Gerar novo exercício
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAddForm((v) => !v)}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-xs font-semibold text-zinc-200"
+            >
+              <Plus className="w-3.5 h-3.5" /> Adicionar exercício
+            </button>
+          </div>
         </div>
 
         {showAddForm && (
@@ -183,7 +199,7 @@ export default function TreinoTab({
 
         {current.exercicios.length === 0 ? (
           <p className="text-xs text-zinc-500 py-4 text-center">
-            Nenhum exercício nesta ficha. Clique em <strong className="text-orange-300">Adicionar exercício</strong> ou use <strong className="text-orange-400">Gerar novo treino</strong>.
+            Nenhum exercício nesta ficha. Clique em <strong className="text-orange-300">Gerar novo exercício</strong>, <strong className="text-zinc-200">Adicionar exercício</strong> ou use <strong className="text-orange-400">Gerar novo treino</strong>.
           </p>
         ) : (
           <div className="space-y-2">
