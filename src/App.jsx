@@ -1959,22 +1959,6 @@ export default function App() {
             {/* Acompanhamento por Fotos */}
             <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-bold text-white">{state.workouts[selectedWorkout].titulo}</h3>
-                {(() => {
-                  const dias = (state.weekSchedule || [])
-                    .filter((d) => d.ficha === selectedWorkout)
-                    .map((d) => d.dia);
-                  if (dias.length === 0) return null;
-                  return (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-semibold">
-                      <Calendar className="w-3.5 h-3.5" />
-                      {dias.join(' e ')}
-                    </span>
-                  );
-                })()}
-              </div>
-              <div className="space-y-2">
-                {state.workouts[selectedWorkout].exercicios.map((ex) => (
                 <h3 className="font-bold text-white text-sm flex items-center gap-1.5">
                   <Camera className="w-4 h-4 text-orange-400" /> Fotos de Evolução
                 </h3>
@@ -2022,56 +2006,59 @@ export default function App() {
         )}
       </main>
 
-      {/* Navegação inferior mobile */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 z-30 bg-zinc-950/95 backdrop-blur border-t border-zinc-800 flex justify-around py-2">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center gap-0.5 text-[10px] font-semibold ${
-                active ? 'text-orange-400' : 'text-zinc-500'
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              {item.label}
-            </button>
-          );
-        })}
+      {/* Navegação Inferior (Mobile) */}
+      <nav className="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-zinc-950/95 backdrop-blur border-t border-zinc-800">
+        <div className="grid grid-cols-5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`flex flex-col items-center justify-center py-2.5 gap-1 text-[10px] font-semibold transition-colors ${
+                  active ? 'text-orange-400' : 'text-zinc-500'
+                }`}
+              >
+                <Icon className="w-5 h-5" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </nav>
 
-      {/* Modal: Ver Execução do Exercício */}
+      {/* Modal: Demonstração do Exercício */}
       {demoExercise && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-md w-full p-5 space-y-4">
+          <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-5 space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="font-bold text-white text-sm">{demoExercise.nome}</h3>
-                <p className="text-xs text-zinc-400 mt-0.5">
-                  {demoExercise.series} • Descanso: {demoExercise.descanso} • {demoExercise.musculo}
-                </p>
+                <p className="text-xs text-zinc-400 mt-0.5">{demoExercise.musculo} • {demoExercise.series}</p>
               </div>
               <button onClick={() => setDemoExercise(null)} className="text-zinc-400 hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="bg-zinc-950 border border-zinc-800 rounded-xl p-4 text-center space-y-3">
-              <p className="text-xs text-zinc-300">
-                Consulte a execução correta, postura e GIF oficial no Hipertrofia.org:
-              </p>
-              {demoExercise.url && (
-                <a
-                  href={demoExercise.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-semibold transition-colors"
-                >
-                  <PlayCircle className="w-4 h-4" />
-                  Abrir no Hipertrofia.org ↗
-                </a>
-              )}
+            <p className="text-xs text-zinc-300">
+              Confira o passo a passo de execução e postura no guia completo:
+            </p>
+            <div className="flex justify-end gap-2">
+              <button
+                onClick={() => setDemoExercise(null)}
+                className="px-3 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-semibold"
+              >
+                Fechar
+              </button>
+              <a
+                href={demoExercise.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-semibold"
+              >
+                Abrir guia
+              </a>
             </div>
           </div>
         </div>
