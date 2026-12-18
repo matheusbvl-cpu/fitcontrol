@@ -1,16 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { Sparkles, ArrowLeftRight, X } from 'lucide-react';
-import { AI_EXERCISE_SUBS, AI_FOOD_SUBS } from '../../data/initialData';
+import { AI_EXERCISE_SUBS } from '../../data/initialData';
+import { getSmartFoodSubs } from '../../utils/aiEngine';
 
 export default function AppModals({
   demoExercise, onCloseDemo,
   exerciseSwap, onCloseExerciseSwap, onApplyExerciseSwap,
   foodSwap, onCloseFoodSwap, onApplyFoodSwap,
-  aiRequest, onCloseAiRequest, onRunAiRequest, aiHistory
+  aiRequest, onCloseAiRequest, onRunAiRequest, aiHistory,
+  meals = [],
+  bodyOnboardingOpen = false, bodyProfile, onCompleteBodyOnboarding
 }) {
   const [customText, setCustomText] = useState('');
   const [aiText, setAiText] = useState('');
   const [aiResult, setAiResult] = useState('');
+
+  const [profileForm, setProfileForm] = useState({
+    sexo: 'M',
+    pesoKg: '',
+    alturaCm: '',
+    idade: '',
+    nivelAtividade: 'moderado',
+    objetivo: 'recomposicao',
+    metaPeso: '',
+    metaBf: ''
+  });
 
   useEffect(() => {
     setCustomText('');
@@ -21,8 +35,99 @@ export default function AppModals({
     setAiResult('');
   }, [aiRequest]);
 
+  useEffect(() => {
+    if (bodyOnboardingOpen && bodyProfile) {
+      setProfileForm({
+        sexo: bodyProfile.sexo || 'M',
+        pesoKg: bodyProfile.pesoKg || '',
+        alturaCm: bodyProfile.alturaCm || '',
+        idade: bodyProfile.idade || '',
+        nivelAtividade: bodyProfile.nivelAtividade || 'moderado',
+        objetivo: bodyProfile.objetivo || 'recomposicao',
+        metaPeso: bodyProfile.metaPeso || '',
+        metaBf: bodyProfile.metaBf || ''
+      });
+    }
+  }, [bodyOnboardingOpen, bodyProfile]);
+
+  const smartFoodSubs = foodSwap ? getSmartFoodSubs(foodSwap.food, meals, aiHistory) : [];
+
+  const handleOnboardingSubmit = (e) => {
+    e.preventDefault();
+    if (!profileForm.pesoKg || !profileForm.alturaCm || !profileForm.idade) return;
+    onCompleteBodyOnboarding?.(profileForm);
+  };
+
   return (
     <>
+      {bodyOnboardingOpen && (
+        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={handleOnboardingSubmit} className="bg-zinc-900 border border-orange-500/40 rounded-2xl max-w-md w-full p-6 space-y-4">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-orange-400 uppercase tracking-wide">
+                <Sparkles className="w-3.5 h-3.5" /> Pré-cadastro obrigatório
+              </span>
+              <h2 className="text-xl font-bold text-white mt-1">Seus dados corporais</h2>
+              <p className="text-xs text-zinc-400 mt-1">
+                A IA usa esses dados para calcular suas calorias, macros, pace de corrida e volume de treino.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">Sexo biológico</label>
+                <select value={profileForm.sexo} onChange={(e) => setProfileForm((p) => ({ ...p, sexo: e.target.value }))} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="M">Masculino</option>
+                  <option value="F">Feminino</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">Idade *</label>
+                <input type="number" min="12" max="100" required value={profileForm.idade} onChange={(e) => setProfileForm((p) => ({ ...p, idade: e.target.value }))} placeholder="Ex: 30" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">Peso atual (kg) *</label>
+                <input type="number" step="0.1" min="35" max="250" required value={profileForm.pesoKg} onChange={(e) => setProfileForm((p) => ({ ...p, pesoKg: e.target.value }))} placeholder="Ex: 82" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">Altura (cm) *</label>
+                <input type="number" min="120" max="230" required value={profileForm.alturaCm} onChange={(e) => setProfileForm((p) => ({ ...p, alturaCm: e.target.value }))} placeholder="Ex: 178" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">Nível de atividade</label>
+                <select value={profileForm.nivelAtividade} onChange={(e) => setProfileForm((p) => ({ ...p, nivelAtividade: e.target.value }))} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="sedentario">Sedentário</option>
+                  <option value="leve">Leve (1-2x/sem)</option>
+                  <option value="moderado">Moderado (3-4x/sem)</option>
+                  <option value="intenso">Intenso (5-6x/sem)</option>
+                  <option value="atleta">Atleta / Alto volume</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">Objetivo principal</label>
+                <select value={profileForm.objetivo} onChange={(e) => setProfileForm((p) => ({ ...p, objetivo: e.target.value }))} className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="cutting">Secar / Emagrecer</option>
+                  <option value="recomposicao">Recomposição corporal</option>
+                  <option value="bulking">Ganhar massa</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">Meta de peso (kg)</label>
+                <input type="number" step="0.1" value={profileForm.metaPeso} onChange={(e) => setProfileForm((p) => ({ ...p, metaPeso: e.target.value }))} placeholder="Opcional" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label className="block text-[11px] text-zinc-400 mb-1">Meta de BF (%)</label>
+                <input type="number" step="0.5" value={profileForm.metaBf} onChange={(e) => setProfileForm((p) => ({ ...p, metaBf: e.target.value }))} placeholder="Opcional" className="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs text-white" />
+              </div>
+            </div>
+
+            <button type="submit" className="w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-400 text-white text-xs font-bold">
+              Salvar e liberar FitControl
+            </button>
+          </form>
+        </div>
+      )}
+
       {demoExercise && (
         <div className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl max-w-sm w-full p-5 space-y-4">
@@ -68,9 +173,12 @@ export default function AppModals({
               <button onClick={onCloseFoodSwap} className="text-zinc-400 hover:text-white"><X className="w-5 h-5" /></button>
             </div>
             <div className="space-y-2">
-              {(AI_FOOD_SUBS[foodSwap.food.categoria] || AI_FOOD_SUBS.carbo).map((sug) => (
+              {smartFoodSubs.map((sug) => (
                 <button key={sug.nome} onClick={() => { onApplyFoodSwap(foodSwap.mealId, foodSwap.food.id, sug); setCustomText(''); }} className="w-full flex items-center justify-between p-3 rounded-xl bg-zinc-950/70 border border-zinc-800 text-left">
-                  <div><p className="text-xs font-semibold text-white">{sug.nome}</p><p className="text-[11px] text-zinc-400">{sug.kcal} kcal • P: {sug.p}g</p></div>
+                  <div>
+                    <p className="text-xs font-semibold text-white">{sug.nome}</p>
+                    <p className="text-[11px] text-zinc-400">{sug.kcal} kcal • P: {sug.p}g • C: {sug.c}g • G: {sug.g}g</p>
+                  </div>
                   <ArrowLeftRight className="w-4 h-4 text-orange-400" />
                 </button>
               ))}
